@@ -1,0 +1,193 @@
+{% extends "admin/layout.html" %} {% block title %}کاربران | پرینت‌باکس{%
+endblock %} {% block header_title %}صفحه کاربران{% endblock %} {% block
+extra_css %}
+<style>
+  .users-card {
+    background: #fff;
+    border-radius: 28px;
+    padding: 24px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.045);
+  }
+
+  .users-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .users-header h2 {
+    font-size: 24px;
+    font-weight: 900;
+    color: #111827;
+  }
+
+  .btn-export {
+    background: #ff6b00;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 22px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .users-table-wrap {
+    border: 1px solid #e5e9ef;
+    border-radius: 18px;
+    overflow: hidden;
+  }
+
+  .users-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .users-table th {
+    background: #f5f6f8;
+    color: #5f6b7a;
+    font-size: 14px;
+    font-weight: 900;
+    padding: 18px 22px;
+    text-align: right;
+    border-bottom: 1px solid #e5e9ef;
+  }
+
+  .users-table td {
+    padding: 17px 22px;
+    font-size: 13px;
+    color: #64748b;
+    border-bottom: 1px solid #e5e9ef;
+  }
+
+  .users-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .users-table tbody tr:hover {
+    background: #f8fafc;
+  }
+
+  .td-phone {
+    direction: ltr;
+    display: inline-block;
+  }
+
+  .order-count {
+    font-weight: 900;
+    color: #64748b;
+  }
+
+  .pagination {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 28px;
+  }
+
+  .pagination a,
+  .pagination span {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #eef2f6;
+    color: #64748b;
+    text-decoration: none;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    font-weight: 900;
+  }
+
+  .pagination .active {
+    background: #1f4d74;
+    color: #fff;
+  }
+</style>
+{% endblock %} {% block content %}
+
+<div class="users-card">
+  <div class="users-header">
+    <h2>لیست کاربران و مشتریان</h2>
+
+    <button class="btn-export" type="button">خروجی فایل اکسل</button>
+  </div>
+
+  <div class="users-table-wrap">
+    <table class="users-table">
+      <thead>
+        <tr>
+          <th>نام مشتری</th>
+          <th>شماره موبایل</th>
+          <th>تاریخ عضویت</th>
+          <th>تعداد سفارشات</th>
+          <th>تاریخ آخرین سفارش</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for user in users.items %} {% set count = user.orders|length %} {%
+        set last_order = user.orders[-1] if count > 0 else none %}
+
+        <tr>
+          <td>{{ user.full_name }}</td>
+
+          <td>
+            <span class="td-phone">{{ user.mobile_number }}</span>
+          </td>
+
+          <td>
+            {{ user.created_at.strftime("%Y/%m/%d") if user.created_at else "-"
+            }}
+          </td>
+
+          <td>
+            <span class="order-count">{{ count }}</span>
+          </td>
+
+          <td>
+            {{ last_order.created_at.strftime("%Y/%m/%d") if last_order and
+            last_order.created_at else "-" }}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" style="text-align: center; padding: 34px">
+            کاربری یافت نشد.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if users.pages > 1 %}
+  <div class="pagination">
+    {% if users.has_prev %}
+    <a
+      href="{{ url_for('main.admin_users', page=users.prev_num, search=search) }}"
+      >‹</a
+    >
+    {% endif %} {% for page in users.iter_pages(left_edge=1, right_edge=1,
+    left_current=2, right_current=2) %} {% if page %}
+    <a
+      class="{% if page == users.page %}active{% endif %}"
+      href="{{ url_for('main.admin_users', page=page, search=search) }}"
+    >
+      {{ page }}
+    </a>
+    {% else %}
+    <span>…</span>
+    {% endif %} {% endfor %} {% if users.has_next %}
+    <a
+      href="{{ url_for('main.admin_users', page=users.next_num, search=search) }}"
+      >›</a
+    >
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,223 @@
+<form
+  class="orders-filter-bar"
+  method="GET"
+  action="{{ url_for('main.admin_orders') }}"
+>
+  <input type="hidden" name="status" value="{{ status }}" />
+
+  <div class="search-wrap">
+    <svg
+      class="search-icon"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <circle cx="11" cy="11" r="8"></circle>
+      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    </svg>
+
+    <input
+      type="text"
+      name="search"
+      value="{{ search }}"
+      placeholder="جستجو با کدپیگیری، نام، شماره تماس و..."
+    />
+  </div>
+
+  <div class="filter-tabs">
+    <a
+      class="tab-btn filter-all {% if status == 'all' %}active{% endif %}"
+      href="{{ url_for('main.admin_orders', status='all', search=search) }}"
+    >
+      همه
+    </a>
+
+    <a
+      class="tab-btn filter-pending {% if status == 'pending' %}active{% endif %}"
+      href="{{ url_for('main.admin_orders', status='pending', search=search) }}"
+    >
+      چاپ نشده
+    </a>
+
+    <a
+      class="tab-btn filter-printed {% if status == 'printed' %}active{% endif %}"
+      href="{{ url_for('main.admin_orders', status='printed', search=search) }}"
+    >
+      چاپ شده
+    </a>
+  </div>
+</form>
+
+<div class="table-card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>کد رهگیری</th>
+          <th>نام مشتری</th>
+          <th>شماره موبایل</th>
+          <th>تاریخ</th>
+          <th>وضعیت</th>
+          <th>عملیات</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for order in orders.items %}
+
+        <script type="application/json" id="order-data-{{ order.id }}">
+          {
+            "tracking_code": {{ order.tracking_code|tojson }},
+            "name": {{ (order.customer.full_name if order.customer else "-")|tojson }},
+            "phone": {{ (order.customer.mobile_number if order.customer else "-")|tojson }},
+            "date": {{ (order.created_at.strftime("%Y/%m/%d - %H:%M") if order.created_at else "-")|tojson }},
+            "desc": {{ (order.description if order.description else "مشتری توضیحی وارد نکرده است.")|tojson }},
+            "files": [
+              {% for file in order.files %}
+                {
+                  "name": {{ file.file_name|tojson }},
+                  "size": {{ (file.file_size if file.file_size else "")|tojson }},
+                  "url": {{ url_for('static', filename=file.file_path)|tojson }}
+                }{% if not loop.last %},{% endif %}
+              {% endfor %}
+            ]
+          }
+        </script>
+
+        <tr>
+          <td>
+            <span class="tracking-code">{{ order.tracking_code }}</span>
+          </td>
+
+          <td>{{ order.customer.full_name if order.customer else "-" }}</td>
+
+          <td>
+            <span class="phone-num">
+              {{ order.customer.mobile_number if order.customer else "-" }}
+            </span>
+          </td>
+
+          <td>
+            {{ order.created_at.strftime("%Y/%m/%d") if order.created_at else
+            "-" }}
+          </td>
+
+          <td>
+            <form
+              method="POST"
+              action="{{ url_for('main.toggle_order_status', order_id=order.id) }}"
+            >
+              {% if order.status == "printed" %}
+              <button class="status-badge status-printed" type="submit">
+                چاپ شده
+              </button>
+              {% else %}
+              <button class="status-badge status-not-printed" type="submit">
+                در انتظار چاپ
+              </button>
+              {% endif %}
+            </form>
+          </td>
+
+          <td>
+            <button
+              type="button"
+              class="action-btn"
+              onclick="openModal({{ order.id }})"
+            >
+              مشاهده فایل‌ها
+            </button>
+          </td>
+        </tr>
+
+        {% else %}
+        <tr>
+          <td colspan="6" class="empty-row">
+            هیچ سفارشی با این مشخصات یافت نشد.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if orders.pages > 1 %}
+  <div class="pagination-wrap">
+    {% if orders.has_prev %}
+    <a
+      class="page-btn"
+      href="{{ url_for('main.admin_orders', page=orders.prev_num, search=search, status=status) }}"
+    >
+      قبلی
+    </a>
+    {% endif %} {% for page_num in orders.iter_pages(left_edge=1, right_edge=1,
+    left_current=2, right_current=2) %} {% if page_num %}
+    <a
+      class="page-btn {% if page_num == orders.page %}active{% endif %}"
+      href="{{ url_for('main.admin_orders', page=page_num, search=search, status=status) }}"
+    >
+      {{ page_num }}
+    </a>
+    {% else %}
+    <span class="page-btn page-dots">…</span>
+    {% endif %} {% endfor %} {% if orders.has_next %}
+    <a
+      class="page-btn"
+      href="{{ url_for('main.admin_orders', page=orders.next_num, search=search, status=status) }}"
+    >
+      بعدی
+    </a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<div id="orderModal" class="modal-overlay" onclick="closeModal(event)">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        جزئیات سفارش
+        <span id="modal-tracking"></span>
+      </h3>
+
+      <button type="button" class="modal-close" onclick="closeModal()">
+        ✕
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="modal-grid">
+        <div class="info-group">
+          <span>نام مشتری:</span>
+          <strong id="modal-name"></strong>
+        </div>
+
+        <div class="info-group">
+          <span>شماره تماس:</span>
+          <strong id="modal-phone" dir="ltr" style="text-align: right"></strong>
+        </div>
+
+        <div class="info-group">
+          <span>تاریخ ثبت:</span>
+          <strong id="modal-date" dir="ltr" style="text-align: right"></strong>
+        </div>
+
+        <div class="info-group desc-box">
+          <span style="font-weight: 900; color: #1f4d74; margin-bottom: 8px">
+            توضیحات مشتری:
+          </span>
+          <div id="modal-desc"></div>
+        </div>
+      </div>
+
+      <div class="modal-files">
+        <h4>فایل‌های آپلود شده</h4>
+        <div id="modal-files-list"></div>
+      </div>
+    </div>
+  </div>
+</div>

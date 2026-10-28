@@ -1,0 +1,791 @@
+{% extends "admin/layout.html" %} {% block title %}تنظیمات | پرینت‌باکس{%
+endblock %} {% block header_title %}صفحه تنظیمات{% endblock %} {% block
+extra_css %}
+<style>
+  .settings-card {
+    background: #fff;
+    border-radius: 28px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.045);
+    overflow: hidden;
+  }
+
+  .settings-card-header {
+    padding: 26px 32px;
+    border-bottom: 1px solid #edf1f5;
+    background: #fff;
+  }
+
+  .settings-card-header h2 {
+    font-size: 22px;
+    font-weight: 900;
+    color: #111827;
+  }
+
+  .settings-card-header p {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #64748b;
+  }
+
+  .settings-body {
+    display: grid;
+    grid-template-columns: 1fr 320px; /* فضای کمی بیشتر برای گوشی استاندارد */
+    gap: 34px;
+    padding: 32px;
+    align-items: start;
+  }
+
+  .settings-form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .logo-upload-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    background: #f8fafc;
+    border-radius: 22px;
+    padding: 18px;
+  }
+
+  .logo-info h3 {
+    font-size: 15px;
+    font-weight: 900;
+    color: #111827;
+    margin-bottom: 8px;
+  }
+
+  .logo-info p {
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.9;
+  }
+
+  .logo-upload-btn {
+    width: 74px;
+    height: 74px;
+    border-radius: 18px;
+    border: 2px dashed #d6dee8;
+    background: #eef1f5;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .logo-upload-btn input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .upload-content {
+    text-align: center;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .upload-content svg {
+    display: block;
+    margin: 0 auto 5px;
+  }
+
+  #logoPreview {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    position: absolute;
+    inset: 0;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .field.full {
+    grid-column: 1 / -1;
+  }
+
+  .field label {
+    font-size: 13px;
+    font-weight: 900;
+    color: #334155;
+  }
+
+  .field input,
+  .field textarea {
+    width: 100%;
+    border: none;
+    background: #eef1f5;
+    border-radius: 16px;
+    padding: 15px 18px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    color: #475569;
+    outline: none;
+  }
+
+  .field textarea {
+    min-height: 118px;
+    resize: vertical;
+    line-height: 1.9;
+  }
+
+  .field input:focus,
+  .field textarea:focus {
+    background: #f8fafc;
+    box-shadow: inset 0 0 0 2px #dbe4ee;
+  }
+
+  .color-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .color-box input[type="text"] {
+    direction: ltr;
+    text-align: left;
+    flex: 1;
+  }
+
+  .color-box input[type="color"] {
+    width: 58px;
+    height: 50px;
+    border: none;
+    border-radius: 16px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .save-btn {
+    width: 100%;
+    height: 54px;
+    border: none;
+    border-radius: 18px;
+    background: #ff6b00;
+    color: #fff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+
+  .save-btn:hover {
+    background: #e55e00;
+  }
+
+  /* استایل‌های جدید برای شبیه‌سازی آیفون */
+  .phone-side {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .phone-mockup {
+    width: 290px;
+    height: 600px;
+    background: #172033;
+    border-radius: 48px;
+    padding: 12px; /* ضخامت فریم گوشی */
+    box-shadow:
+      0 25px 60px rgba(15, 23, 42, 0.25),
+      inset 0 0 0 2px rgba(255, 255, 255, 0.1);
+    position: relative;
+  }
+
+  .phone-notch {
+    position: absolute;
+    top: 12px; /* باید هم‌راستا با پدینگ فریم باشد */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 130px;
+    height: 30px;
+    background: #172033;
+    border-radius: 0 0 22px 22px;
+    z-index: 10;
+  }
+
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    background: #f8fafc;
+    border-radius: 36px; /* گوشه‌های گرد صفحه نمایش */
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .phone-status {
+    height: 48px; /* ارتفاع استاندارد استاتوس بار آیفون */
+    background: #fff;
+    padding: 14px 24px 0;
+    font-size: 13px;
+    font-weight: 800;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #111827;
+    z-index: 5;
+  }
+
+  .status-icons {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    color: #111827;
+  }
+
+  .app-preview-header {
+    background: #fff;
+    border-bottom: 1px solid #eef2f6;
+    padding: 12px 16px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .preview-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: #ff6b00;
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    font-weight: 900;
+    overflow: hidden;
+  }
+
+  .preview-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .preview-title strong {
+    display: block;
+    font-size: 12px;
+    font-weight: 900;
+    color: #111827;
+  }
+
+  .preview-title span {
+    font-size: 9px;
+    color: #94a3b8;
+  }
+
+  .app-preview-body {
+    padding: 16px;
+    flex: 1; /* پر کردن فضای باقیمانده صفحه */
+    overflow-y: auto; /* امکان اسکرول در صورت زیاد بودن محتوا */
+  }
+
+  /* پنهان کردن نوار اسکرول */
+  .app-preview-body::-webkit-scrollbar {
+    display: none;
+  }
+
+  .app-preview-body h4 {
+    text-align: center;
+    font-size: 14px;
+    font-weight: 900;
+    color: #111827;
+    margin-bottom: 8px;
+  }
+
+  .preview-desc {
+    font-size: 10px;
+    color: #64748b;
+    text-align: center;
+    line-height: 1.8;
+    margin-bottom: 16px;
+  }
+
+  .preview-upload {
+    background: #fff;
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 16px;
+    padding: 16px 10px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+
+  .preview-upload-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #fff7ed;
+    color: #ff6b00;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 10px;
+  }
+
+  .preview-btn {
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    height: 38px;
+    background: #fff7ed;
+    color: #ff6b00;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 900;
+  }
+
+  .preview-field {
+    margin-bottom: 10px;
+  }
+
+  .preview-field label {
+    display: block;
+    font-size: 10px;
+    font-weight: 900;
+    color: #475569;
+    margin-bottom: 5px;
+  }
+
+  .preview-field input,
+  .preview-field textarea {
+    width: 100%;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #fff;
+    padding: 9px 10px;
+    font-family: inherit;
+    font-size: 10px;
+    color: #94a3b8;
+  }
+
+  .preview-field textarea {
+    height: 55px;
+    resize: none;
+  }
+
+  .preview-submit {
+    width: 100%;
+    height: 40px;
+    border: none;
+    border-radius: 12px;
+    background: #ff6b00;
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 900;
+    margin-top: 8px;
+  }
+
+  .preview-footer {
+    text-align: center;
+    margin-top: 14px;
+    font-size: 9px;
+    color: #94a3b8;
+  }
+
+  .preview-footer strong {
+    color: #ff6b00;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: #111827;
+    color: #fff;
+    padding: 12px 22px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+    transition: 0.25s;
+    z-index: 9999;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 1000px) {
+    .settings-body {
+      grid-template-columns: 1fr;
+    }
+
+    .phone-side {
+      display: none;
+    }
+  }
+
+  @media (max-width: 650px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .settings-body {
+      padding: 20px;
+    }
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="settings-card">
+  <div class="settings-card-header">
+    <h2>تنظیمات اختصاصی اپلیکیشن چاپخانه</h2>
+    <p>اطلاعات چاپخانه، لوگو و رنگ‌های اپلیکیشن را مدیریت کنید.</p>
+  </div>
+
+  <div class="settings-body">
+    <form
+      class="settings-form"
+      method="POST"
+      action="{{ url_for('main.admin_settings') }}"
+      enctype="multipart/form-data"
+      onsubmit="showSettingsToast()"
+    >
+      <div class="logo-upload-row">
+        <div class="logo-info">
+          <h3>لوگو و نماد چاپخانه</h3>
+          <p>فایل انتخابی بهتر است PNG یا JPG باشد.</p>
+          <p>لوگو همزمان در پیش‌نمایش موبایل نمایش داده می‌شود.</p>
+        </div>
+
+        <label class="logo-upload-btn">
+          <input
+            type="file"
+            name="logo"
+            accept="image/png,image/jpeg"
+            onchange="handleLogoUpload(event)"
+          />
+
+          {% if shop and shop.logo_path %}
+          <div class="upload-content" id="uploadContent" style="display: none">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            آپلود
+          </div>
+          <img
+            id="logoPreview"
+            src="{{ url_for('static', filename=shop.logo_path) }}"
+            style="display: block"
+          />
+          {% else %}
+          <div class="upload-content" id="uploadContent">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            آپلود
+          </div>
+          <img id="logoPreview" style="display: none" />
+          {% endif %}
+        </label>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>نام چاپخانه</label>
+          <input
+            type="text"
+            name="name"
+            id="shopName"
+            value="{{ shop.name if shop else 'آوین' }}"
+            placeholder="نام چاپخانه"
+            required
+            oninput="syncPreview()"
+          />
+        </div>
+
+        <div class="field">
+          <label>شماره تماس</label>
+          <input
+            type="text"
+            name="phone"
+            value="{{ shop.phone if shop else '' }}"
+            placeholder="شماره تماس"
+            required
+          />
+        </div>
+
+        <div class="field full">
+          <label>آدرس چاپخانه</label>
+          <textarea
+            name="address"
+            id="shopAddress"
+            placeholder="آدرس کامل چاپخانه را وارد کنید..."
+            required
+            oninput="syncPreview()"
+          >
+{{ shop.address if shop else '' }}</textarea
+          >
+        </div>
+
+        <div class="field">
+          <label>رنگ اصلی</label>
+          <div class="color-box">
+            <input
+              type="text"
+              name="primary_color"
+              id="primaryColorText"
+              value="{{ shop.primary_color if shop and shop.primary_color else '#ff6b00' }}"
+              oninput="syncColorFromText('primary')"
+            />
+            <input
+              type="color"
+              id="primaryColorPicker"
+              value="{{ shop.primary_color if shop and shop.primary_color else '#ff6b00' }}"
+              oninput="syncColorFromPicker('primary')"
+            />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>رنگ ثانویه</label>
+          <div class="color-box">
+            <input
+              type="text"
+              name="secondary_color"
+              id="secondaryColorText"
+              value="{{ shop.secondary_color if shop and shop.secondary_color else '#1f4d74' }}"
+              oninput="syncColorFromText('secondary')"
+            />
+            <input
+              type="color"
+              id="secondaryColorPicker"
+              value="{{ shop.secondary_color if shop and shop.secondary_color else '#1f4d74' }}"
+              oninput="syncColorFromPicker('secondary')"
+            />
+          </div>
+        </div>
+      </div>
+
+      <button class="save-btn" type="submit">ذخیره تنظیمات</button>
+    </form>
+
+    <div class="phone-side">
+      <div class="phone-mockup">
+        <div class="phone-notch"></div>
+
+        <div class="phone-screen">
+          <div class="phone-status">
+            <span>9:41</span>
+            <div class="status-icons">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+                <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                <line x1="12" y1="20" x2="12.01" y2="20"></line>
+              </svg>
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="2" y="7" width="16" height="10" rx="2" ry="2"></rect>
+                <line x1="22" y1="11" x2="22" y2="13"></line>
+              </svg>
+            </div>
+          </div>
+
+          <div class="app-preview-header">
+            <div class="preview-logo" id="previewLogo">
+              {% if shop and shop.logo_path %}
+              <img
+                src="{{ url_for('static', filename=shop.logo_path) }}"
+                alt="logo"
+              />
+              {% else %} آ {% endif %}
+            </div>
+
+            <div class="preview-title">
+              <strong id="previewShopName">
+                {{ shop.name if shop else 'آوین' }}
+              </strong>
+              <span id="previewShopAddress">
+                {{ shop.address if shop and shop.address else 'آدرس چاپخانه شما'
+                }}
+              </span>
+            </div>
+          </div>
+
+          <div class="app-preview-body">
+            <h4>آپلود سریع فایل برای چاپ</h4>
+
+            <p class="preview-desc">
+              فایل‌های خود را انتخاب کنید و اطلاعات تماس را برای چاپخانه ارسال
+              کنید.
+            </p>
+
+            <div class="preview-upload">
+              <div class="preview-upload-icon" id="previewUploadIcon">↑</div>
+
+              <button class="preview-btn" id="previewChooseBtn" type="button">
+                انتخاب فایل‌ها
+              </button>
+            </div>
+
+            <div class="preview-field">
+              <label>نام و نام‌خانوادگی</label>
+              <input type="text" placeholder="نام شما" />
+            </div>
+
+            <div class="preview-field">
+              <label>شماره همراه</label>
+              <input type="text" placeholder="09123456789" />
+            </div>
+
+            <div class="preview-field">
+              <label>توضیحات</label>
+              <textarea placeholder="توضیحات..."></textarea>
+            </div>
+
+            <button class="preview-submit" id="previewSubmitBtn" type="button">
+              تایید و ارسال
+            </button>
+
+            <div class="preview-footer">
+              ساخته شده توسط <strong>پرینت‌باکس</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="settingsToast">تنظیمات با موفقیت ذخیره شد!</div>
+
+{% endblock %} {% block extra_js %}
+<script>
+  function syncPreview() {
+    const name = document.getElementById("shopName").value.trim();
+    const address = document.getElementById("shopAddress").value.trim();
+
+    document.getElementById("previewShopName").textContent = name || "آوین";
+    document.getElementById("previewShopAddress").textContent =
+      address || "آدرس چاپخانه شما";
+  }
+
+  function handleLogoUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function (e) {
+      const img = document.getElementById("logoPreview");
+      const previewLogo = document.getElementById("previewLogo");
+
+      img.src = e.target.result;
+      img.style.display = "block";
+
+      document.getElementById("uploadContent").style.display = "none";
+
+      previewLogo.innerHTML = `<img src="${e.target.result}" alt="logo">`;
+    };
+
+    reader.readAsDataURL(file);
+  }
+
+  function syncColorFromText(type) {
+    const textInput = document.getElementById(type + "ColorText");
+    const colorInput = document.getElementById(type + "ColorPicker");
+
+    if (/^#[0-9A-Fa-f]{6}$/.test(textInput.value)) {
+      colorInput.value = textInput.value;
+      applyPreviewColors();
+    }
+  }
+
+  function syncColorFromPicker(type) {
+    const textInput = document.getElementById(type + "ColorText");
+    const colorInput = document.getElementById(type + "ColorPicker");
+
+    textInput.value = colorInput.value;
+    applyPreviewColors();
+  }
+
+  function applyPreviewColors() {
+    const primary = document.getElementById("primaryColorText").value;
+    const secondary = document.getElementById("secondaryColorText").value;
+
+    document.getElementById("previewLogo").style.background = primary;
+    document.getElementById("previewUploadIcon").style.background =
+      primary + "22";
+    document.getElementById("previewUploadIcon").style.color = primary;
+    document.getElementById("previewChooseBtn").style.background =
+      primary + "18";
+    document.getElementById("previewChooseBtn").style.color = primary;
+    document.getElementById("previewSubmitBtn").style.background = primary;
+
+    document.querySelector(".phone-mockup").style.background = secondary;
+    // تغییر رنگ ناچ برای یکپارچگی با فریم گوشی
+    document.querySelector(".phone-notch").style.background = secondary;
+  }
+
+  function showSettingsToast() {
+    const toast = document.getElementById("settingsToast");
+    toast.classList.add("show");
+
+    setTimeout(function () {
+      toast.classList.remove("show");
+    }, 2500);
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    syncPreview();
+    applyPreviewColors();
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,834 @@
+{% extends "admin/layout.html" %} {% block title %}سفارشات | آوین{% endblock %}
+{% block header_title %}صفحه سفارشات{% endblock %} {% block extra_css %}
+<style>
+  .orders-filter-bar {
+    background: #fff !important;
+    border-radius: 28px !important;
+    padding: 22px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 22px !important;
+    margin-bottom: 24px !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.045) !important;
+    direction: rtl !important;
+  }
+
+  .orders-filter-bar .search-wrap {
+    flex: 1 !important;
+    position: relative !important;
+    order: 1 !important;
+  }
+
+  .orders-filter-bar .filter-tabs {
+    display: flex !important;
+    gap: 10px !important;
+    flex-shrink: 0 !important;
+    order: 2 !important;
+  }
+
+  .orders-filter-bar .search-wrap input {
+    width: 100% !important;
+    height: 56px !important;
+    background: #eef1f5 !important;
+    border: none !important;
+    border-radius: 999px !important;
+    padding-right: 54px !important;
+    padding-left: 18px !important;
+    font-family: inherit !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: #64748b !important;
+    outline: none !important;
+  }
+
+  .orders-filter-bar .search-wrap input::placeholder {
+    color: #a0a8b3 !important;
+  }
+
+  .orders-filter-bar .search-wrap .search-icon {
+    position: absolute !important;
+    right: 18px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: 21px !important;
+    height: 21px !important;
+    color: #8b95a1 !important;
+  }
+
+  .orders-filter-bar .tab-btn {
+    height: 38px !important;
+    padding: 0 18px !important;
+    border-radius: 999px !important;
+    border: none !important;
+    background: #eef2f6 !important;
+    color: #7b8794 !important;
+    font-family: inherit !important;
+    font-size: 12px !important;
+    font-weight: 900 !important;
+    text-decoration: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .orders-filter-bar .tab-btn.filter-all.active {
+    background: #1f4d74 !important;
+    color: #fff !important;
+  }
+
+  .orders-filter-bar .tab-btn.filter-pending.active {
+    background: #fee2e2 !important;
+    color: #dc2626 !important;
+  }
+
+  .orders-filter-bar .tab-btn.filter-printed.active {
+    background: #dcfce7 !important;
+    color: #16a34a !important;
+  }
+
+  .table-card {
+    background: #fff;
+    border: none;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.045);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th {
+    background: #f9fafb;
+    padding: 16px 24px;
+    text-align: right;
+    font-size: 13px;
+    font-weight: 900;
+    color: #64748b;
+    border-bottom: 1px solid #edf1f5;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 16px 24px;
+    font-size: 13px;
+    border-bottom: 1px solid #edf1f5;
+    color: #1e293b;
+    white-space: nowrap;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr:hover {
+    background: #f9fafb;
+  }
+
+  .tracking-code {
+    direction: ltr;
+    display: inline-block;
+    font-family: monospace;
+    font-size: 14px;
+    color: #64748b;
+    font-weight: 900;
+  }
+
+  .phone-num {
+    direction: ltr;
+    display: inline-block;
+    color: #64748b;
+    font-weight: 700;
+  }
+
+  .status-form {
+    margin: 0;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 900;
+    border: none;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .status-badge:hover {
+    transform: translateY(-1px);
+  }
+
+  .status-printed {
+    background: #dcfce7;
+    color: #16a34a;
+  }
+
+  .status-not-printed {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+
+  .action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #ff6b00;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 900;
+    border: none;
+    cursor: pointer;
+    transition: 0.2s;
+    font-family: inherit;
+  }
+
+  .action-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(255, 107, 0, 0.3);
+  }
+
+  .pagination-wrap {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 20px;
+    border-top: 1px solid #edf1f5;
+    background: #fff;
+  }
+
+  .page-btn {
+    min-width: 38px;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    color: #64748b;
+    background: transparent;
+    text-decoration: none;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    font-weight: 900;
+  }
+
+  .page-btn.active {
+    background: #ff6b00;
+    border-color: #ff6b00;
+    color: #fff;
+  }
+
+  .page-dots {
+    pointer-events: none;
+    border-color: transparent;
+  }
+
+  .empty-row {
+    text-align: center;
+    padding: 40px;
+    color: #64748b;
+    font-size: 14px;
+  }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.42);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    opacity: 0;
+    visibility: hidden;
+    transition: 0.25s ease;
+  }
+
+  .modal-overlay.show {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .modal-content {
+    background: #fff;
+    width: 90%;
+    max-width: 560px;
+    border-radius: 24px;
+    box-shadow: 0 20px 42px rgba(15, 23, 42, 0.2);
+    transform: translateY(16px) scale(0.96);
+    transition: 0.25s ease;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .modal-overlay.show .modal-content {
+    transform: translateY(0) scale(1);
+  }
+
+  .modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid #edf1f5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .modal-header h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 900;
+    color: #1f4d74;
+  }
+
+  #modal-tracking {
+    color: #ff6b00;
+    direction: ltr;
+    display: inline-block;
+  }
+
+  .modal-close {
+    background: #f8fafc;
+    border: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    cursor: pointer;
+    color: #64748b;
+    font-weight: 900;
+    font-family: inherit;
+  }
+
+  .modal-close:hover {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+
+  .modal-body {
+    padding: 24px;
+    overflow-y: auto;
+  }
+
+  .modal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+    background: #f8fafc;
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .info-group span {
+    display: block;
+    font-size: 11px;
+    color: #64748b;
+    margin-bottom: 4px;
+  }
+
+  .info-group strong {
+    display: block;
+    font-size: 13px;
+    color: #111827;
+  }
+
+  .desc-box {
+    grid-column: 1 / -1;
+    background: #fff;
+    border: 1px solid #edf1f5;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    color: #475569;
+    line-height: 1.8;
+  }
+
+  .modal-files h4 {
+    font-size: 14px;
+    font-weight: 900;
+    color: #1f4d74;
+    margin-bottom: 12px;
+  }
+
+  .file-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    border: 1px solid #edf1f5;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    background: #fff;
+  }
+
+  .file-info {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-left: 10px;
+  }
+
+  .file-name {
+    font-size: 12px;
+    font-weight: 800;
+    color: #334155;
+    direction: ltr;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .file-size {
+    font-size: 10px;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+
+  .download-btn {
+    background: #eef2ff;
+    color: #4f46e5;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 900;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .download-btn:hover {
+    background: #4f46e5;
+    color: #fff;
+  }
+
+  .no-files {
+    text-align: center;
+    font-size: 12px;
+    color: #94a3b8;
+    padding: 20px;
+    background: #f8fafc;
+    border-radius: 12px;
+  }
+
+  @media (max-width: 900px) {
+    .orders-filter-bar {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      padding: 16px !important;
+    }
+
+    .orders-filter-bar .filter-tabs {
+      flex-wrap: wrap !important;
+      justify-content: center !important;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .modal-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .orders-filter-bar {
+    direction: rtl !important;
+  }
+
+  .orders-filter-bar .search-wrap {
+    order: 1 !important;
+    flex: 1 !important;
+  }
+
+  .orders-filter-bar .filter-tabs {
+    order: 2 !important;
+    flex-shrink: 0 !important;
+  }
+
+  .orders-filter-bar .tab-btn.filter-all.active {
+    background: #1f4d74 !important;
+    color: #fff !important;
+  }
+
+  .orders-filter-bar .tab-btn.filter-pending.active {
+    background: #fee2e2 !important;
+    color: #dc2626 !important;
+  }
+
+  .orders-filter-bar .tab-btn.filter-printed.active {
+    background: #dcfce7 !important;
+    color: #16a34a !important;
+  }
+
+  .orders-filter-bar .search-wrap input {
+    background: #eef1f5 !important;
+    border-radius: 999px !important;
+  }
+  /* FIX: align search and filters in one clean row */
+  .orders-filter-bar {
+    width: 100% !important;
+    min-height: 92px !important;
+    background: #fff !important;
+    border-radius: 28px !important;
+    padding: 22px 26px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 22px !important;
+    direction: rtl !important;
+  }
+
+  .orders-filter-bar .search-wrap {
+    order: 1 !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    position: relative !important;
+  }
+
+  .orders-filter-bar .filter-tabs {
+    order: 2 !important;
+    flex: 0 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    white-space: nowrap !important;
+  }
+
+  .orders-filter-bar .search-wrap input {
+    width: 100% !important;
+    height: 56px !important;
+    display: block !important;
+    background: #eef1f5 !important;
+    border: none !important;
+    border-radius: 999px !important;
+    padding: 0 54px 0 18px !important;
+    line-height: 56px !important;
+  }
+
+  .orders-filter-bar .search-icon {
+    position: absolute !important;
+    right: 18px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+  }
+
+  .orders-filter-bar .tab-btn {
+    height: 38px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+  }
+
+  @media (max-width: 900px) {
+    .orders-filter-bar {
+      flex-direction: column !important;
+      align-items: stretch !important;
+    }
+
+    .orders-filter-bar .search-wrap,
+    .orders-filter-bar .filter-tabs {
+      order: unset !important;
+    }
+
+    .orders-filter-bar .filter-tabs {
+      justify-content: center !important;
+      flex-wrap: wrap !important;
+    }
+  }
+</style>
+{% endblock %} {% block content %}
+
+<form
+  class="orders-filter-bar"
+  method="GET"
+  action="{{ url_for('main.admin_orders') }}"
+>
+  <input type="hidden" name="status" value="{{ status }}" />
+
+  <div class="search-wrap">
+    <svg
+      class="search-icon"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <circle cx="11" cy="11" r="8"></circle>
+      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    </svg>
+
+    <input
+      type="text"
+      name="search"
+      value="{{ search }}"
+      placeholder="جستجو با کدپیگیری، نام، شماره تماس و..."
+    />
+  </div>
+
+  <div class="filter-tabs">
+    <a
+      class="tab-btn filter-all {% if status == 'all' %}active{% endif %}"
+      href="{{ url_for('main.admin_orders', status='all', search=search) }}"
+    >
+      همه
+    </a>
+
+    <a
+      class="tab-btn filter-pending {% if status == 'pending' %}active{% endif %}"
+      href="{{ url_for('main.admin_orders', status='pending', search=search) }}"
+    >
+      چاپ نشده
+    </a>
+
+    <a
+      class="tab-btn filter-printed {% if status == 'printed' %}active{% endif %}"
+      href="{{ url_for('main.admin_orders', status='printed', search=search) }}"
+    >
+      چاپ شده
+    </a>
+  </div>
+</form>
+
+<div class="table-card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>کد رهگیری</th>
+          <th>نام مشتری</th>
+          <th>شماره موبایل</th>
+          <th>تاریخ</th>
+          <th>وضعیت</th>
+          <th>عملیات</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for order in orders.items %}
+        <script type="application/json" id="order-data-{{ order.id }}">
+          {
+            "tracking_code": {{ order.tracking_code|tojson }},
+            "name": {{ (order.customer.full_name if order.customer else "-")|tojson }},
+            "phone": {{ (order.customer.mobile_number if order.customer else "-")|tojson }},
+            "date": {{ (order.created_at.strftime("%Y/%m/%d - %H:%M") if order.created_at else "-")|tojson }},
+            "desc": {{ (order.description if order.description else "مشتری توضیحی وارد نکرده است.")|tojson }},
+            "files": [
+              {% for file in order.files %}
+                {
+                  "name": {{ file.file_name|tojson }},
+                  "size": {{ (file.file_size if file.file_size else "")|tojson }},
+                  "url": {{ url_for('static', filename=file.file_path)|tojson }}
+                }{% if not loop.last %},{% endif %}
+              {% endfor %}
+            ]
+          }
+        </script>
+
+        <tr>
+          <td>
+            <span class="tracking-code">{{ order.tracking_code }}</span>
+          </td>
+
+          <td>{{ order.customer.full_name if order.customer else "-" }}</td>
+
+          <td>
+            <span class="phone-num">
+              {{ order.customer.mobile_number if order.customer else "-" }}
+            </span>
+          </td>
+
+          <td>
+            {{ order.created_at.strftime("%Y/%m/%d") if order.created_at else
+            "-" }}
+          </td>
+
+          <td>
+            <form
+              class="status-form"
+              method="POST"
+              action="{{ url_for('main.toggle_order_status', order_id=order.id) }}"
+            >
+              {% if order.status == "printed" %}
+              <button
+                class="status-badge status-printed"
+                type="submit"
+                title="تغییر به چاپ نشده"
+              >
+                چاپ شده
+              </button>
+              {% else %}
+              <button
+                class="status-badge status-not-printed"
+                type="submit"
+                title="تغییر به چاپ شده"
+              >
+                در انتظار چاپ
+              </button>
+              {% endif %}
+            </form>
+          </td>
+
+          <td>
+            <button
+              type="button"
+              class="action-btn"
+              onclick="openOrderModal({{ order.id }})"
+            >
+              مشاهده فایل‌ها
+            </button>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="empty-row">
+            هیچ سفارشی با این مشخصات یافت نشد.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if orders.pages > 1 %}
+  <div class="pagination-wrap">
+    {% if orders.has_prev %}
+    <a
+      class="page-btn"
+      href="{{ url_for('main.admin_orders', page=orders.prev_num, search=search, status=status) }}"
+    >
+      قبلی
+    </a>
+    {% endif %} {% for page_num in orders.iter_pages(left_edge=1, right_edge=1,
+    left_current=2, right_current=2) %} {% if page_num %}
+    <a
+      class="page-btn {% if page_num == orders.page %}active{% endif %}"
+      href="{{ url_for('main.admin_orders', page=page_num, search=search, status=status) }}"
+    >
+      {{ page_num }}
+    </a>
+    {% else %}
+    <span class="page-btn page-dots">…</span>
+    {% endif %} {% endfor %} {% if orders.has_next %}
+    <a
+      class="page-btn"
+      href="{{ url_for('main.admin_orders', page=orders.next_num, search=search, status=status) }}"
+    >
+      بعدی
+    </a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<div id="orderModal" class="modal-overlay" onclick="closeOrderModal(event)">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        جزئیات سفارش
+        <span id="modal-tracking"></span>
+      </h3>
+
+      <button type="button" class="modal-close" onclick="closeOrderModal()">
+        ✕
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="modal-grid">
+        <div class="info-group">
+          <span>نام مشتری:</span>
+          <strong id="modal-name"></strong>
+        </div>
+
+        <div class="info-group">
+          <span>شماره تماس:</span>
+          <strong id="modal-phone" dir="ltr" style="text-align: right"></strong>
+        </div>
+
+        <div class="info-group">
+          <span>تاریخ ثبت:</span>
+          <strong id="modal-date" dir="ltr" style="text-align: right"></strong>
+        </div>
+
+        <div class="info-group desc-box">
+          <span style="font-weight: 900; color: #1f4d74; margin-bottom: 8px">
+            توضیحات مشتری:
+          </span>
+          <div id="modal-desc"></div>
+        </div>
+      </div>
+
+      <div class="modal-files">
+        <h4>فایل‌های آپلود شده</h4>
+        <div id="modal-files-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %} {% block extra_js %}
+<script>
+  function openOrderModal(orderId) {
+    const dataTag = document.getElementById("order-data-" + orderId);
+    if (!dataTag) return;
+
+    const data = JSON.parse(dataTag.textContent);
+
+    document.getElementById("modal-tracking").innerText = data.tracking_code;
+    document.getElementById("modal-name").innerText = data.name;
+    document.getElementById("modal-phone").innerText = data.phone;
+    document.getElementById("modal-date").innerText = data.date;
+    document.getElementById("modal-desc").innerText = data.desc;
+
+    const filesContainer = document.getElementById("modal-files-list");
+    filesContainer.innerHTML = "";
+
+    if (data.files && data.files.length > 0) {
+      data.files.forEach(function (file) {
+        filesContainer.innerHTML += `
+          <div class="file-item">
+            <div class="file-info">
+              <span class="file-name" title="${file.name}">${file.name}</span>
+              <span class="file-size">${file.size || ""}</span>
+            </div>
+            <a href="${file.url}" target="_blank" download="${file.name}" class="download-btn">
+              دانلود فایل
+            </a>
+          </div>
+        `;
+      });
+    } else {
+      filesContainer.innerHTML =
+        '<div class="no-files">هیچ فایلی برای این سفارش آپلود نشده است.</div>';
+    }
+
+    document.getElementById("orderModal").classList.add("show");
+  }
+
+  function closeOrderModal(event) {
+    document.getElementById("orderModal").classList.remove("show");
+  }
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      closeOrderModal();
+    }
+  });
+</script>
+{% endblock %}
