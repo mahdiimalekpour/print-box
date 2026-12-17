@@ -24,7 +24,7 @@
       type="text"
       name="search"
       value="{{ search }}"
-      placeholder="جستجو با کدپیگیری، نام، شماره تماس و..."
+      placeholder="جستجو با کد رهگیری، نام مشتری یا شماره موبایل..."
     />
   </div>
 
@@ -40,7 +40,7 @@
       class="tab-btn filter-pending {% if status == 'pending' %}active{% endif %}"
       href="{{ url_for('main.admin_orders', status='pending', search=search) }}"
     >
-      چاپ نشده
+      در انتظار چاپ
     </a>
 
     <a
@@ -60,7 +60,8 @@
           <th>کد رهگیری</th>
           <th>نام مشتری</th>
           <th>شماره موبایل</th>
-          <th>تاریخ</th>
+          <th>تعداد فایل</th>
+          <th>تاریخ (شمسی)</th>
           <th>وضعیت</th>
           <th>عملیات</th>
         </tr>
@@ -70,10 +71,10 @@
         {% for order in orders.items %}
         <tr>
           <td>
-            <span class="tracking-code"> {{ order.tracking_code }} </span>
+            <span class="tracking-code">{{ order.tracking_code }}</span>
           </td>
 
-          <td>{{ order.customer.full_name if order.customer else "-" }}</td>
+          <td><strong>{{ order.customer.full_name if order.customer else "-" }}</strong></td>
 
           <td>
             <span class="phone-num">
@@ -81,23 +82,24 @@
             </span>
           </td>
 
-          <td>
-            {{ order.created_at.strftime("%Y/%m/%d") if order.created_at else
-            "-" }}
-          </td>
+          <td>{{ order.files | length }} فایل</td>
+
+          <td>{{ order.created_at | to_jalali("%Y/%m/%d - %H:%M") }}</td>
 
           <td>
             <form
+              class="status-form"
               method="POST"
               action="{{ url_for('main.toggle_order_status', order_id=order.id) }}"
             >
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
               {% if order.status == "printed" %}
               <button
                 class="status-badge status-printed"
                 type="submit"
-                title="تغییر به چاپ نشده"
+                title="تغییر به در انتظار چاپ"
               >
-                چاپ شده
+                ✓ چاپ شده
               </button>
               {% else %}
               <button
@@ -105,24 +107,36 @@
                 type="submit"
                 title="تغییر به چاپ شده"
               >
-                در انتظار چاپ
+                ⏳ در انتظار چاپ
               </button>
               {% endif %}
             </form>
           </td>
 
           <td>
-            <a
-              class="action-btn"
-              href="{{ url_for('main.admin_order_detail', order_id=order.id) }}"
-            >
-              مشاهده کامل
-            </a>
+            <div style="display: flex; align-items: center; gap: 8px">
+              <button
+                type="button"
+                class="action-btn"
+                onclick="openOrderModal({{ order.id }})"
+              >
+                مشاهده و دانلود
+              </button>
+              {% if order.files | length > 0 %}
+              <a
+                class="zip-quick-btn"
+                href="{{ url_for('main.download_order_zip', order_id=order.id) }}"
+                title="دانلود یکجای تمام فایل‌های این سفارش (ZIP)"
+              >
+                ZIP
+              </a>
+              {% endif %}
+            </div>
           </td>
         </tr>
         {% else %}
         <tr>
-          <td colspan="6" class="empty-row">
+          <td colspan="7" class="empty-row">
             هیچ سفارشی با این مشخصات یافت نشد.
           </td>
         </tr>
@@ -140,17 +154,22 @@
     >
       قبلی
     </a>
-    {% endif %} {% for page_num in orders.iter_pages(left_edge=1, right_edge=1,
-    left_current=2, right_current=2) %} {% if page_num %}
-    <a
-      class="page-btn {% if page_num == orders.page %}active{% endif %}"
-      href="{{ url_for('main.admin_orders', page=page_num, search=search, status=status) }}"
-    >
-      {{ page_num }}
-    </a>
-    {% else %}
-    <span class="page-btn page-dots">…</span>
-    {% endif %} {% endfor %} {% if orders.has_next %}
+    {% endif %}
+
+    {% for page_num in orders.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+      {% if page_num %}
+      <a
+        class="page-btn {% if page_num == orders.page %}active{% endif %}"
+        href="{{ url_for('main.admin_orders', page=page_num, search=search, status=status) }}"
+      >
+        {{ page_num }}
+      </a>
+      {% else %}
+      <span class="page-btn page-dots">…</span>
+      {% endif %}
+    {% endfor %}
+
+    {% if orders.has_next %}
     <a
       class="page-btn"
       href="{{ url_for('main.admin_orders', page=orders.next_num, search=search, status=status) }}"

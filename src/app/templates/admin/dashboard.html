@@ -1,16 +1,19 @@
-{% extends "admin/layout.html" %} {% block title %}داشبورد | آوین{% endblock %}
-{% block header_title %}صفحه داشبورد{% endblock %} {% block content %}
+{% extends "admin/layout.html" %}
+{% block title %}داشبورد | {{ current_shop.name if current_shop else 'پرینت‌باکس' }}{% endblock %}
+{% block header_title %}داشبورد آماری چاپخانه{% endblock %}
+{% block content %}
 
 <section class="welcome">
   <div>
     <h2>
       <span class="name">
-        {% if current_user.is_authenticated %} {{ current_user.full_name }} {%
-        else %} مدیر {% endif %}
+        {% if current_user.is_authenticated %}{{ current_user.full_name }}{% else %}مدیر{% endif %}
       </span>
-      عزیز، سلام!
+      عزیز، خوش آمدید!
     </h2>
-    <p>وضعیت فروشگاه را می‌توانید از اینجا مدیریت کنید.</p>
+    <p>
+      خلاصه وضعیت سفارش‌ها و مشتریان چاپخانه <strong>{{ current_shop.name if current_shop else '' }}</strong> را مشاهده می‌کنید.
+    </p>
   </div>
   <div class="wave" style="font-size: 32px">👋🏻</div>
 </section>
@@ -18,21 +21,8 @@
 <section class="cards">
   <div class="card">
     <div class="card-top">
-      <div
-        class="card-label"
-        style="display: flex; align-items: center; gap: 8px"
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
+      <div class="card-label" style="display: flex; align-items: center; gap: 8px">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="3" width="7" height="7" rx="1"></rect>
           <rect x="14" y="3" width="7" height="7" rx="1"></rect>
           <rect x="14" y="14" width="7" height="7" rx="1"></rect>
@@ -46,21 +36,8 @@
 
   <div class="card">
     <div class="card-top">
-      <div
-        class="card-label green"
-        style="display: flex; align-items: center; gap: 8px"
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
+      <div class="card-label green" style="display: flex; align-items: center; gap: 8px">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
           <polyline points="22 4 12 14.01 9 11.01"></polyline>
         </svg>
@@ -72,21 +49,8 @@
 
   <div class="card">
     <div class="card-top">
-      <div
-        class="card-label red"
-        style="display: flex; align-items: center; gap: 8px"
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
+      <div class="card-label red" style="display: flex; align-items: center; gap: 8px">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10"></circle>
           <polyline points="12 6 12 12 16 14"></polyline>
         </svg>
@@ -98,21 +62,8 @@
 
   <div class="card">
     <div class="card-top">
-      <div
-        class="card-label"
-        style="display: flex; align-items: center; gap: 8px"
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
+      <div class="card-label" style="display: flex; align-items: center; gap: 8px">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
           <circle cx="9" cy="7" r="4"></circle>
           <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
@@ -126,58 +77,32 @@
 </section>
 
 <section class="chart-box" style="padding: 24px; margin-bottom: 24px">
-  <div
-    style="
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-    "
-  >
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px">
     <h2 style="font-size: 16px; font-weight: 800; color: var(--text)">
-      خلاصه عملکرد سالانه
+      خلاصه عملکرد سالانه (سال شمسی {{ jalali_year }})
     </h2>
-    <div
-      style="
-        display: flex;
-        gap: 16px;
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--muted);
-      "
-    >
+    <div style="display: flex; gap: 16px; font-size: 13px; font-weight: 600; color: var(--muted)">
       <div style="display: flex; align-items: center; gap: 6px">
-        <span
-          style="
-            width: 12px;
-            height: 12px;
-            border-radius: 4px;
-            background: #18b981;
-          "
-        ></span>
+        <span style="width: 12px; height: 12px; border-radius: 4px; background: #18b981"></span>
         چاپ شده
       </div>
       <div style="display: flex; align-items: center; gap: 6px">
-        <span
-          style="
-            width: 12px;
-            height: 12px;
-            border-radius: 4px;
-            background: #f97316;
-          "
-        ></span>
-        تعداد مشتریان
+        <span style="width: 12px; height: 12px; border-radius: 4px; background: #f97316"></span>
+        مشتریان جدید
       </div>
     </div>
   </div>
-  <div style="position: relative; height: 350px; width: 100%">
+  <div style="position: relative; height: 340px; width: 100%">
     <canvas id="yearlyChart"></canvas>
   </div>
 </section>
 
 <section class="page-card">
   <div class="page-card-header">
-    <h2>آخرین سفارشات</h2>
+    <h2>آخرین سفارشات دریافتی</h2>
+    <a href="{{ url_for('main.admin_orders') }}" style="font-size: 12px; font-weight: 800; color: var(--primary); text-decoration: none">
+      مشاهده همه سفارشات ←
+    </a>
   </div>
 
   <div class="table-wrap">
@@ -187,58 +112,36 @@
           <th>کد رهگیری</th>
           <th>نام مشتری</th>
           <th>شماره موبایل</th>
+          <th>تعداد فایل</th>
           <th>وضعیت</th>
-          <th>تاریخ</th>
+          <th>تاریخ (شمسی)</th>
         </tr>
       </thead>
 
       <tbody>
         {% for order in recent_orders %}
         <tr>
-          <td>{{ order.tracking_code }}</td>
+          <td><strong style="font-family: monospace" dir="ltr">{{ order.tracking_code }}</strong></td>
           <td>{{ order.customer.full_name if order.customer else "-" }}</td>
-          <td>{{ order.customer.mobile_number if order.customer else "-" }}</td>
+          <td><span dir="ltr">{{ order.customer.mobile_number if order.customer else "-" }}</span></td>
+          <td>{{ order.files | length }} فایل</td>
           <td>
             {% if order.status == "printed" %}
-            <span
-              class="status-badge"
-              style="
-                background: #f0fdf4;
-                color: #16a34a;
-                padding: 6px 12px;
-                border-radius: 8px;
-                font-size: 12px;
-                font-weight: 700;
-              "
-              >چاپ شده</span
-            >
+            <span style="background: #f0fdf4; color: #16a34a; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700">
+              چاپ شده
+            </span>
             {% else %}
-            <span
-              class="status-badge"
-              style="
-                background: #fef2f2;
-                color: #dc2626;
-                padding: 6px 12px;
-                border-radius: 8px;
-                font-size: 12px;
-                font-weight: 700;
-              "
-              >در انتظار</span
-            >
+            <span style="background: #fef2f2; color: #dc2626; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700">
+              در انتظار چاپ
+            </span>
             {% endif %}
           </td>
-          <td>
-            {{ order.created_at.strftime("%Y/%m/%d") if order.created_at else
-            "-" }}
-          </td>
+          <td>{{ order.created_at | to_jalali("%Y/%m/%d - %H:%M") }}</td>
         </tr>
         {% else %}
         <tr>
-          <td
-            colspan="5"
-            style="text-align: center; padding: 32px; color: var(--muted)"
-          >
-            هنوز سفارشی ثبت نشده است.
+          <td colspan="6" style="text-align: center; padding: 32px; color: var(--muted)">
+            هنوز سفارشی برای این چاپخانه ثبت نشده است.
           </td>
         </tr>
         {% endfor %}
@@ -247,112 +150,100 @@
   </div>
 </section>
 
-{% endblock %} {% block extra_js %}
+{% endblock %}
+
+{% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
 <script>
-  document.addEventListener("DOMContentLoaded", function() {
-      // بررسی وجود تگ Canvas
-      const chartCanvas = document.getElementById('yearlyChart');
-      if (!chartCanvas) return;
+  document.addEventListener("DOMContentLoaded", function () {
+    const chartCanvas = document.getElementById("yearlyChart");
+    if (!chartCanvas) return;
 
-      const ctx = chartCanvas.getContext('2d');
+    const ctx = chartCanvas.getContext("2d");
 
-      // ساخت گرادیانت سبز
-      let gradientGreen = ctx.createLinearGradient(0, 0, 0, 350);
-      gradientGreen.addColorStop(0, 'rgba(24, 185, 129, 0.25)');
-      gradientGreen.addColorStop(1, 'rgba(24, 185, 129, 0)');
+    const gradientGreen = ctx.createLinearGradient(0, 0, 0, 340);
+    gradientGreen.addColorStop(0, "rgba(24, 185, 129, 0.25)");
+    gradientGreen.addColorStop(1, "rgba(24, 185, 129, 0)");
 
-      // ساخت گرادیانت نارنجی
-      let gradientOrange = ctx.createLinearGradient(0, 0, 0, 350);
-      gradientOrange.addColorStop(0, 'rgba(249, 115, 22, 0.25)');
-      gradientOrange.addColorStop(1, 'rgba(249, 115, 22, 0)');
+    const gradientOrange = ctx.createLinearGradient(0, 0, 0, 340);
+    gradientOrange.addColorStop(0, "rgba(249, 115, 22, 0.25)");
+    gradientOrange.addColorStop(1, "rgba(249, 115, 22, 0)");
 
-      // دریافت اطلاعات از پایتون
-      const labels = {{ chart_labels | tojson }};
-      const printsData = {{ prints_data | tojson }};
-      const customersData = {{ customers_data | tojson }};
+    const labels = {{ chart_labels | tojson }};
+    const printsData = {{ prints_data | tojson }};
+    const customersData = {{ customers_data | tojson }};
 
-      new Chart(ctx, {
-          type: 'line',
-          data: {
-              labels: labels,
-              datasets: [
-                  {
-                      label: 'چاپ شده',
-                      data: printsData,
-                      borderColor: '#18b981',
-                      backgroundColor: gradientGreen,
-                      borderWidth: 3,
-                      tension: 0.4,
-                      fill: true,
-                      pointRadius: 0,
-                      pointHoverRadius: 6,
-                      pointBackgroundColor: '#18b981',
-                      pointBorderColor: '#fff',
-                      pointBorderWidth: 2
-                  },
-                  {
-                      label: 'تعداد مشتریان',
-                      data: customersData,
-                      borderColor: '#f97316',
-                      backgroundColor: gradientOrange,
-                      borderWidth: 3,
-                      tension: 0.4,
-                      fill: true,
-                      pointRadius: 0,
-                      pointHoverRadius: 6,
-                      pointBackgroundColor: '#f97316',
-                      pointBorderColor: '#fff',
-                      pointBorderWidth: 2
-                  }
-              ]
+    new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: "چاپ شده",
+            data: printsData,
+            borderColor: "#18b981",
+            backgroundColor: gradientGreen,
+            borderWidth: 3,
+            tension: 0.4,
+            fill: true,
+            pointRadius: 2,
+            pointHoverRadius: 6,
+            pointBackgroundColor: "#18b981",
+            pointBorderColor: "#fff",
+            pointBorderWidth: 2,
           },
-          options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: {
-                  legend: { display: false },
-                  tooltip: {
-                      backgroundColor: 'rgba(17, 24, 39, 0.9)',
-                      titleFont: { family: 'Vazirmatn', size: 13 },
-                      bodyFont: { family: 'Vazirmatn', size: 14 },
-                      padding: 12,
-                      cornerRadius: 8,
-                      rtl: true,
-                      textDirection: 'rtl'
-                  }
-              },
-              scales: {
-                  x: {
-                      grid: {
-                          display: true,
-                          color: '#f3f4f6',
-                          drawBorder: false,
-                          borderDash: [5, 5]
-                      },
-                      ticks: { font: { family: 'Vazirmatn', size: 12 }, color: '#6b7280' }
-                  },
-                  y: {
-                      grid: {
-                          display: true,
-                          color: '#f3f4f6',
-                          drawBorder: false,
-                          borderDash: [5, 5]
-                      },
-                      ticks: {
-                          font: { family: 'Vazirmatn', size: 12 },
-                          color: '#6b7280'
-                      },
-                      beginAtZero: true
-                  }
-              },
-              interaction: {
-                  intersect: false,
-                  mode: 'index',
-              },
-          }
-      });
+          {
+            label: "مشتریان جدید",
+            data: customersData,
+            borderColor: "#f97316",
+            backgroundColor: gradientOrange,
+            borderWidth: 3,
+            tension: 0.4,
+            fill: true,
+            pointRadius: 2,
+            pointHoverRadius: 6,
+            pointBackgroundColor: "#f97316",
+            pointBorderColor: "#fff",
+            pointBorderWidth: 2,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: "rgba(17, 24, 39, 0.9)",
+            titleFont: { family: "Vazirmatn", size: 13 },
+            bodyFont: { family: "Vazirmatn", size: 14 },
+            padding: 12,
+            cornerRadius: 8,
+            rtl: true,
+            textDirection: "rtl",
+          },
+        },
+        scales: {
+          x: {
+            grid: { display: true, color: "#f3f4f6" },
+            ticks: { font: { family: "Vazirmatn", size: 12 }, color: "#6b7280" },
+          },
+          y: {
+            grid: { display: true, color: "#f3f4f6" },
+            ticks: {
+              font: { family: "Vazirmatn", size: 12 },
+              color: "#6b7280",
+              precision: 0,
+            },
+            beginAtZero: true,
+          },
+        },
+        interaction: {
+          intersect: false,
+          mode: "index",
+        },
+      },
+    });
   });
 </script>
 {% endblock %}

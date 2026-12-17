@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>پرینت‌باکس (PrintBox) | سامانه اشتراکی دریافت فایل چاپخانه‌ها</title>
+    <link
+      href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ["Vazirmatn", "sans-serif"] },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2f5f96] to-[#ff6b00] text-white font-black text-lg flex items-center justify-center shadow-sm">
+            پ
+          </div>
+          <div>
+            <span class="font-black text-lg text-[#1f4d74] block leading-none">پرینت‌باکس</span>
+            <span class="text-[11px] text-slate-400">پلتفرم ابری مدیریت سفارش چاپخانه</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <a
+            href="{{ url_for('main.admin_login') }}"
+            class="bg-[#1f4d74] hover:bg-[#173b59] text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition shadow-sm"
+          >
+            ورود به پنل مدیریت
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-grow">
+      <section class="max-w-6xl mx-auto px-5 pt-14 pb-12 text-center">
+        <span class="inline-flex items-center gap-2 bg-orange-50 text-[#ff6b00] border border-orange-200 text-xs font-extrabold px-3.5 py-1.5 rounded-full mb-5">
+          نسخه Multi-Tenant SaaS MVP
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-black text-slate-900 leading-tight mb-5">
+          پایان دردسرهای فلش‌مموری و پیام‌رسان‌ها در
+          <span class="text-[#ff6b00]">چاپخانه‌ها</span>
+        </h1>
+        <p class="max-w-2xl mx-auto text-sm sm:text-base text-slate-600 leading-relaxed mb-8">
+          با <strong>پرینت‌باکس</strong> هر چاپخانه یک لینک و <strong>QR Code اختصاصی</strong> روی میز خود دارد.
+          مشتریان بدون نصب اپلیکیشن فایل‌های خود را ارسال کرده و کد رهگیری می‌گیرند و مدیر چاپخانه تمام فایل‌ها را یکجا و امن دانلود و چاپ می‌کند.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <a
+            href="#demo-shops"
+            class="bg-[#ff6b00] hover:bg-[#e65f00] text-white font-extrabold text-sm px-6 py-3.5 rounded-2xl shadow-lg shadow-orange-500/20 transition"
+          >
+            مشاهده چاپخانه‌های نمونه
+          </a>
+          <a
+            href="{{ url_for('main.admin_login') }}"
+            class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-extrabold text-sm px-6 py-3.5 rounded-2xl transition"
+          >
+            ورود مدیر چاپخانه / سوپرادمین
+          </a>
+        </div>
+      </section>
+
+      <section class="max-w-6xl mx-auto px-5 py-8 grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-blue-50 text-[#2f5f96] font-black flex items-center justify-center mb-4 text-lg">۱</div>
+          <h3 class="font-extrabold text-base text-slate-900 mb-2">اسکن QR Code توسط مشتری</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            مشتری کد QR روی پیشخوان را اسکن کرده و در صفحه اختصاصی چاپخانه (`/<slug>`) فایل‌ها و توضیحات چاپ را آپلود می‌کند.
+          </p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-orange-50 text-[#ff6b00] font-black flex items-center justify-center mb-4 text-lg">۲</div>
+          <h3 class="font-extrabold text-base text-slate-900 mb-2">حذف ویروس و شلوغی</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            بدون اتصال فلش آلوده یا گشتن بین چت‌های تلگرام و واتساپ، سفارش با کد رهگیری یکتا در پنل چاپخانه ثبت می‌شود.
+          </p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 font-black flex items-center justify-center mb-4 text-lg">۳</div>
+          <h3 class="font-extrabold text-base text-slate-900 mb-2">دانلود یکجای ZIP و مدیریت آسان</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            اپراتور چاپخانه فایل‌های هر سفارش را تکی یا به‌صورت ZIP دانلود کرده و وضعیت سفارش را به «چاپ شده» تغییر می‌دهد.
+          </p>
+        </div>
+      </section>
+
+      <section id="demo-shops" class="max-w-6xl mx-auto px-5 py-10">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h2 class="text-xl font-black text-slate-900">چاپخانه‌های فعال در سامانه (نسخه نمایشی)</h2>
+            <p class="text-xs text-slate-500 mt-1">برای تست ثبت سفارش مشتری روی یکی از چاپخانه‌های زیر کلیک کنید:</p>
+          </div>
+        </div>
+
+        {% if shops %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {% for shop in shops %}
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-3">
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-11 h-11 rounded-xl flex items-center justify-center text-white font-black text-base overflow-hidden shrink-0"
+                    style="background: {{ shop.primary_color or '#ff6b00' }}"
+                  >
+                    {% if shop.logo_path %}
+                    <img src="{{ url_for('static', filename=shop.logo_path) }}" class="w-full h-full object-cover" alt="{{ shop.name }}" />
+                    {% else %}
+                    {{ shop.name[0] }}
+                    {% endif %}
+                  </div>
+                  <div>
+                    <h3 class="font-extrabold text-slate-900 text-sm">{{ shop.name }}</h3>
+                    <span class="text-[11px] text-slate-400 font-mono" dir="ltr">/{{ shop.slug }}</span>
+                  </div>
+                </div>
+
+                {% if shop.is_subscription_valid() %}
+                <span class="bg-emerald-50 text-emerald-700 text-[11px] font-bold px-2.5 py-1 rounded-full">فعال</span>
+                {% else %}
+                <span class="bg-red-50 text-red-600 text-[11px] font-bold px-2.5 py-1 rounded-full">غیرفعال</span>
+                {% endif %}
+              </div>
+
+              <p class="text-xs text-slate-500 line-clamp-2 mb-4 leading-relaxed">
+                {{ shop.address }}
+              </p>
+            </div>
+
+            <a
+              href="{{ url_for('main.shop_upload', shop_slug=shop.slug) }}"
+              class="w-full text-center py-2.5 rounded-xl text-xs font-extrabold transition {% if shop.is_subscription_valid() %}bg-slate-900 hover:bg-slate-800 text-white{% else %}bg-slate-100 hover:bg-slate-200 text-slate-500{% endif %}"
+            >
+              ورود به صفحه ارسال فایل چاپخانه
+            </a>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">
+          هنوز چاپخانه‌ای در سیستم ثبت نشده است. با اجرای <code>python seed.py</code> یا ورود به پنل سوپرادمین اولین چاپخانه را بسازید.
+        </div>
+        {% endif %}
+      </section>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-5 text-center text-xs text-slate-400">
+      پرینت‌باکس (PrintBox) — سامانه مدیریت ابری سفارش‌های چاپی
+    </footer>
+  </body>
+</html>

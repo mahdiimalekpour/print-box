@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ورود مدیر | آوین</title>
+    <title>ورود به پنل مدیریت | پرینت‌باکس</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -28,7 +28,7 @@
         --text: #111827;
         --muted: #6b7280;
         --border: #e5e7eb;
-        --shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+        --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
         --shadow-hover: 0 10px 25px rgba(47, 95, 150, 0.2);
       }
 
@@ -44,7 +44,7 @@
 
       .login-card {
         width: 100%;
-        max-width: 400px;
+        max-width: 410px;
         background: var(--surface);
         border: none;
         border-radius: 24px;
@@ -56,7 +56,7 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
         margin-bottom: 8px;
       }
 
@@ -64,16 +64,16 @@
         width: 56px;
         height: 56px;
         border-radius: 16px;
-        background: var(--primary-gradient);
+        background: linear-gradient(135deg, #2f5f96, #ff6b00);
         display: grid;
         place-items: center;
         color: #fff;
         font-size: 24px;
-        font-weight: 800;
+        font-weight: 900;
       }
 
       .logo-text {
-        font-size: 28px;
+        font-size: 26px;
         font-weight: 900;
         letter-spacing: -0.5px;
         color: var(--primary);
@@ -82,13 +82,13 @@
       .subtitle {
         text-align: center;
         color: var(--muted);
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 500;
-        margin-bottom: 32px;
+        margin-bottom: 28px;
       }
 
       .form-group {
-        margin-bottom: 20px;
+        margin-bottom: 18px;
       }
 
       label {
@@ -129,7 +129,7 @@
         color: #fff;
         font-family: inherit;
         font-size: 15px;
-        font-weight: 700;
+        font-weight: 800;
         cursor: pointer;
         transition: all 0.2s ease;
       }
@@ -139,45 +139,76 @@
         box-shadow: var(--shadow-hover);
       }
 
-      button:active {
-        transform: translateY(0);
-      }
-
       .alert {
-        background: #fef2f2;
-        color: #dc2626;
-        border: 1px solid #fecaca;
         border-radius: 12px;
         padding: 12px;
         font-size: 13px;
-        font-weight: 600;
-        margin-bottom: 20px;
+        font-weight: 700;
+        margin-bottom: 18px;
         text-align: center;
+      }
+
+      .alert-danger {
+        background: #fef2f2;
+        color: #dc2626;
+        border: 1px solid #fecaca;
+      }
+
+      .alert-success {
+        background: #f0fdf4;
+        color: #16a34a;
+        border: 1px solid #bbf7d0;
+      }
+
+      .alert-warning {
+        background: #fffbeb;
+        color: #d97706;
+        border: 1px solid #fde68a;
+      }
+
+      .back-link {
+        display: block;
+        text-align: center;
+        margin-top: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .back-link:hover {
+        color: var(--primary);
       }
     </style>
   </head>
 
   <body>
     <form class="login-card" method="POST">
-      <div class="logo-container">
-        <div class="logo-icon">آ</div>
-        <div class="logo-text">آوین</div>
-      </div>
-      <p class="subtitle">ورود به پنل مدیریت فروشگاه</p>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
 
-      {% with messages = get_flashed_messages(with_categories=true) %} {% if
-      messages %} {% for category, message in messages %}
-      <div class="alert">{{ message }}</div>
-      {% endfor %} {% endif %} {% endwith %}
+      <div class="logo-container">
+        <div class="logo-icon">پ</div>
+        <div class="logo-text">پرینت‌باکس</div>
+      </div>
+      <p class="subtitle">ورود مدیر چاپخانه / مدیریت کل سامانه</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      {% endwith %}
 
       <div class="form-group">
         <label>نام کاربری</label>
         <input
           type="text"
           name="username"
+          dir="ltr"
           required
           autocomplete="username"
-          placeholder="نام کاربری خود را وارد کنید"
+          placeholder="username"
         />
       </div>
 
@@ -186,6 +217,7 @@
         <input
           type="password"
           name="password"
+          dir="ltr"
           required
           autocomplete="current-password"
           placeholder="••••••••"
@@ -193,6 +225,8 @@
       </div>
 
       <button type="submit">ورود به پنل</button>
+
+      <a href="{{ url_for('main.landing') }}" class="back-link">← بازگشت به صفحه اصلی پرینت‌باکس</a>
     </form>
   </body>
 </html>

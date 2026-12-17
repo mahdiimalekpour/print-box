@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>سرویس موقتاً غیرفعال است | {{ shop.name }}</title>
+    <link
+      href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ["Vazirmatn", "sans-serif"] },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="bg-slate-50 font-sans min-h-screen flex items-center justify-center p-5 text-slate-800">
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 p-8 text-center">
+      <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-500 flex items-center justify-center">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+        </svg>
+      </div>
+
+      <span class="inline-block text-xs font-bold text-slate-400 mb-1">{{ shop.name }}</span>
+      <h1 class="text-xl font-black text-slate-900 mb-3">
+        سرویس این چاپخانه موقتاً غیرفعال است
+      </h1>
+      <p class="text-xs text-slate-500 leading-relaxed mb-6">
+        در حال حاضر امکان دریافت سفارش آنلاین برای این چاپخانه فعال نیست. لطفاً به‌صورت حضوری یا از طریق شماره تماس چاپخانه هماهنگ فرمایید.
+      </p>
+
+      {% if shop.phone %}
+      <div class="bg-slate-50 rounded-2xl p-3.5 mb-6 text-xs text-slate-600 flex items-center justify-between">
+        <span>تلفن چاپخانه:</span>
+        <strong dir="ltr" class="font-mono text-slate-800">{{ shop.phone }}</strong>
+      </div>
+      {% endif %}
+
+      <a
+        href="{{ url_for('main.landing') }}"
+        class="inline-flex items-center justify-center w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold py-3.5 rounded-xl transition"
+      >
+        بازگشت به صفحه اصلی پرینت‌باکس
+      </a>
+    </div>
+  </body>
+</html>

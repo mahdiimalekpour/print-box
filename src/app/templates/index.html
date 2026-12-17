@@ -3,10 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>آپلود فایل - {{ shop.name if shop else 'چاپخانه من' }}</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
+    <title>آپلود فایل — {{ shop.name }}</title>
 
     <link
-      href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.0.0/Vazirmatn-font-face.css"
+      href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css"
       rel="stylesheet"
       type="text/css"
     />
@@ -20,7 +21,7 @@
     <style>
       :root {
           --primary: {{ shop.primary_color if shop and shop.primary_color else '#ff6b00' }};
-          --secondary: {{ shop.secondary_color if shop and shop.secondary_color else '#3b82f6' }};
+          --secondary: {{ shop.secondary_color if shop and shop.secondary_color else '#1f4d74' }};
       }
     </style>
     <script>
@@ -40,11 +41,11 @@
     </script>
   </head>
   <body
-    class="bg-white flex justify-center min-h-screen relative overflow-x-hidden text-gray-800"
+    class="bg-slate-50 flex justify-center min-h-screen relative overflow-x-hidden text-gray-800 font-sans"
   >
     <div
       x-data="printApp()"
-      class="w-full max-w-md mx-auto flex flex-col min-h-screen relative shadow-[0_0_40px_rgba(0,0,0,0.03)] border-x border-gray-50"
+      class="w-full max-w-md mx-auto bg-white flex flex-col min-h-screen relative shadow-[0_0_40px_rgba(0,0,0,0.05)] border-x border-gray-100"
     >
       <div
         x-show="!showSuccess"
@@ -54,13 +55,13 @@
         <header
           class="flex items-center justify-between p-5 border-b border-gray-100"
         >
-          <div class="flex-1">
-            <h1 class="text-base font-bold text-gray-800">
-              {{ shop.name if shop else 'چاپ خانه ماسال' }}
+          <div class="flex-1 pl-3">
+            <h1 class="text-base font-extrabold text-gray-800">
+              {{ shop.name }}
             </h1>
-            <p class="text-[10px] text-gray-500 flex items-center gap-1 mt-1">
+            <p class="text-[11px] text-gray-500 flex items-center gap-1 mt-1">
               <svg
-                class="w-3 h-3 text-gray-400"
+                class="w-3.5 h-3.5 text-gray-400 shrink-0"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -78,61 +79,57 @@
                   d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
                 ></path>
               </svg>
-              {{ shop.address if shop and shop.address else 'گیلان، شهرستان
-              ماسال، میدان امام...' }}
+              <span>{{ shop.address }}</span>
             </p>
           </div>
 
           <div
-            class="w-12 h-12 bg-gray-400 rounded-full flex items-center justify-center text-white shrink-0 overflow-hidden shadow-sm"
+            class="w-12 h-12 bg-primary rounded-2xl flex items-center justify-center text-white font-black text-lg shrink-0 overflow-hidden shadow-sm"
           >
             {% if shop and shop.logo_path %}
             <img
               src="{{ url_for('static', filename=shop.logo_path) }}"
               class="w-full h-full object-cover"
-              alt="لوگو"
+              alt="{{ shop.name }}"
             />
             {% else %}
-            <svg
-              class="w-6 h-6 text-white"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-              ></path>
-            </svg>
+            {{ shop.name[0] }}
             {% endif %}
           </div>
         </header>
 
         <main class="p-5 pb-8 flex-grow flex flex-col">
-          <div class="text-center mb-6">
-            <h2 class="text-lg font-bold text-secondary mb-1.5">
+          <div class="text-center mb-5">
+            <h2 class="text-lg font-extrabold text-secondary mb-1.5">
               آپلود سریع فایل برای چاپ
             </h2>
             <p class="text-[11px] text-gray-500 leading-relaxed px-2">
-              شما می‌توانید با انتخاب فایل(ها) مورد نظر و پر کردن فرم زیر،
-              فایل(ها)تان را برای چاپ ارسال کنید.
+              فایل‌های خود را انتخاب کرده و مشخصات تماس و توضیحات چاپ را وارد کنید.
             </p>
           </div>
+
+          <!-- نمایش خطای اعتبارسنجی -->
+          <div
+            x-show="errorMessage"
+            x-transition
+            style="display: none"
+            class="mb-4 bg-red-50 border border-red-200 text-red-600 text-xs font-bold rounded-xl p-3 leading-relaxed"
+            x-text="errorMessage"
+          ></div>
 
           <input
             type="file"
             x-ref="fileInput"
             @change="handleFileSelect"
+            accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip,.rar"
             multiple
             class="hidden"
           />
 
-          <div class="border border-blue-100 rounded-2xl p-4 bg-white mb-6">
+          <div class="border border-blue-100 rounded-2xl p-4 bg-white mb-5">
             <div
               @click="triggerFileInput"
-              class="border-2 border-dashed border-secondary/40 bg-secondary/5 rounded-xl py-6 px-4 flex flex-col items-center justify-center cursor-pointer hover:bg-secondary/10 transition"
+              class="border-2 border-dashed border-secondary/40 bg-secondary/5 rounded-xl py-6 px-4 flex flex-col items-center justify-center cursor-pointer hover:bg-secondary/10 transition text-center"
             >
               <svg
                 class="w-10 h-10 text-secondary mb-2 opacity-80"
@@ -147,12 +144,10 @@
                   d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
                 ></path>
               </svg>
-              <span class="font-bold text-secondary text-sm mb-1"
-                >انتخاب فایل(ها)</span
-              >
-              <span class="text-[9px] text-gray-400"
-                >جهت انتخاب فایل، اینجا کلیک و بعد فایل خود را آپلود کنید.</span
-              >
+              <span class="font-bold text-secondary text-sm mb-1">انتخاب فایل(ها)</span>
+              <span class="text-[10px] text-gray-400">
+                فرمت‌های مجاز: PDF, Word, JPG, PNG, ZIP, RAR (حداکثر ۵۰ مگابایت)
+              </span>
             </div>
 
             <div
@@ -191,6 +186,7 @@
                     </div>
                   </div>
                   <button
+                    type="button"
                     @click.stop="removeFile(file.id)"
                     class="shrink-0 border border-red-200 rounded-md text-red-500 hover:bg-red-50 p-1.5 transition flex items-center justify-center"
                   >
@@ -215,37 +211,37 @@
 
           <div class="space-y-4 mb-6">
             <div>
-              <label class="block text-xs font-bold text-gray-700 mb-1.5"
-                >نام و نام‌خانوادگی:<span class="text-red-500 mr-1"
-                  >*</span
-                ></label
-              >
+              <label class="block text-xs font-bold text-gray-700 mb-1.5">
+                نام و نام‌خانوادگی:<span class="text-red-500 mr-1">*</span>
+              </label>
               <input
                 type="text"
                 x-model="formData.name"
-                placeholder="نام شما..."
+                placeholder="نام و نام‌خانوادگی شما..."
                 class="w-full border border-gray-200 rounded-xl p-3 text-sm outline-none focus:border-secondary transition placeholder-gray-300"
               />
             </div>
             <div>
-              <label class="block text-xs font-bold text-gray-700 mb-1.5"
-                >شماره همراه:<span class="text-red-500 mr-1">*</span></label
-              >
+              <label class="block text-xs font-bold text-gray-700 mb-1.5">
+                شماره همراه:<span class="text-red-500 mr-1">*</span>
+              </label>
               <input
                 type="tel"
                 dir="ltr"
+                maxlength="11"
                 x-model="formData.phone"
-                placeholder="+98 | 09338882266"
+                placeholder="09123456789"
                 class="w-full border border-gray-200 rounded-xl p-3 text-sm outline-none focus:border-secondary transition text-right placeholder-gray-300"
               />
             </div>
             <div>
-              <label class="block text-xs font-bold text-gray-700 mb-1.5"
-                >توضیحات:</label
-              >
+              <label class="block text-xs font-bold text-gray-700 mb-1.5">
+                توضیحات سفارش چاپ:
+              </label>
               <textarea
                 x-model="formData.desc"
                 rows="3"
+                placeholder="مثلاً: ۲ سری، پشت و رو، سیاه‌وسفید، فنربندی شود..."
                 class="w-full border border-gray-200 rounded-xl p-3 text-sm outline-none focus:border-secondary transition resize-none placeholder-gray-300"
               ></textarea>
             </div>
@@ -255,8 +251,10 @@
 
           <div>
             <button
+              type="button"
+              :disabled="isUploading"
               @click="submitOrder()"
-              class="w-full bg-primary hover:opacity-90 text-white font-bold rounded-xl py-3.5 flex items-center justify-center gap-2 transition text-[15px] shadow-lg shadow-primary/20"
+              class="w-full bg-primary hover:opacity-90 disabled:opacity-60 text-white font-bold rounded-xl py-3.5 flex items-center justify-center gap-2 transition text-[15px] shadow-lg shadow-primary/20"
             >
               <svg
                 x-show="isUploading"
@@ -295,20 +293,20 @@
                 ></path>
               </svg>
 
-              <span
-                x-text="isUploading ? 'در حال ارسال...' : 'تایید و ارسال'"
-              ></span>
+              <span x-text="isUploading ? 'در حال آپلود و ثبت سفارش...' : 'تایید و ارسال سفارش'"></span>
             </button>
 
             <div
               class="mt-5 text-center text-[10px] font-bold text-gray-400 flex items-center justify-center gap-1"
             >
-              ساخته شده توسط <span class="text-primary mr-0.5">پرینت باکس</span>
+              قدرت گرفته از
+              <a href="{{ url_for('main.landing') }}" class="text-primary mr-0.5 hover:underline">پرینت‌باکس</a>
             </div>
           </div>
         </main>
       </div>
 
+      <!-- صفحه موفقیت و نمایش کد رهگیری -->
       <div
         x-show="showSuccess"
         style="display: none"
@@ -316,7 +314,7 @@
         class="absolute inset-0 bg-white z-20 flex flex-col items-center justify-center p-6 text-center"
       >
         <div
-          class="w-20 h-20 border-2 border-green-500 rounded-full flex items-center justify-center mb-6 text-green-500"
+          class="w-20 h-20 border-2 border-green-500 bg-green-50 rounded-full flex items-center justify-center mb-5 text-green-600"
         >
           <svg
             class="w-10 h-10"
@@ -333,94 +331,173 @@
           </svg>
         </div>
 
-        <h2 class="text-2xl font-bold text-green-600 mb-3">
+        <h2 class="text-2xl font-extrabold text-green-600 mb-2">
           سفارش شما ثبت شد!
         </h2>
-        <p class="text-xs text-gray-500 mb-10 leading-relaxed max-w-[280px]">
-          سفارش شما توسط مدیر یا ادمین چاپخانه بررسی و چاپ خواهد شد.
+        <p class="text-xs text-gray-500 mb-5 leading-relaxed max-w-[300px]">
+          فایل‌های شما با موفقیت برای <strong>{{ shop.name }}</strong> ارسال شد. کد پیگیری زیر را هنگام تحویل اعلام فرمایید:
         </p>
 
+        <div class="w-full max-w-[290px] bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-6">
+          <span class="block text-[11px] text-gray-400 mb-1">کد رهگیری سفارش شما</span>
+          <div class="flex items-center justify-between gap-2">
+            <strong
+              dir="ltr"
+              class="text-xl font-mono font-black text-slate-800 tracking-wider"
+              x-text="trackingCode"
+            ></strong>
+            <button
+              type="button"
+              @click="copyTrackingCode()"
+              class="text-xs font-bold bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg transition"
+              x-text="copied ? 'کپی شد ✓' : 'کپی کد'"
+            ></button>
+          </div>
+        </div>
+
         <button
+          type="button"
           @click="resetForm()"
-          class="w-full max-w-[280px] bg-primary hover:opacity-90 text-white font-bold rounded-xl p-3.5 transition"
+          class="w-full max-w-[290px] bg-primary hover:opacity-90 text-white font-bold rounded-xl p-3.5 transition"
         >
-          برگشت به صفحه قبلی
+          ثبت سفارش جدید
         </button>
       </div>
     </div>
 
     <script>
+      const UPLOAD_URL = {{ url_for('main.shop_upload', shop_slug=shop.slug) | tojson }};
+      const ALLOWED_EXTS = ["pdf", "doc", "docx", "jpg", "jpeg", "png", "zip", "rar"];
+
+      function toEnglishDigits(str) {
+        if (!str) return "";
+        const persian = "۰۱۲۳۴۵۶۷۸۹";
+        const arabic = "٠١٢٣٤٥٦٧٨٩";
+        return str
+          .split("")
+          .map((ch) => {
+            const pIdx = persian.indexOf(ch);
+            if (pIdx !== -1) return String(pIdx);
+            const aIdx = arabic.indexOf(ch);
+            if (aIdx !== -1) return String(aIdx);
+            return ch;
+          })
+          .join("");
+      }
+
       function printApp() {
         return {
           actualFiles: [],
           formData: { name: "", phone: "", desc: "" },
           showSuccess: false,
           isUploading: false,
+          trackingCode: "",
+          copied: false,
+          errorMessage: "",
 
           triggerFileInput() {
             this.$refs.fileInput.click();
           },
 
           handleFileSelect(event) {
+            this.errorMessage = "";
             const files = event.target.files;
             for (let i = 0; i < files.length; i++) {
+              const f = files[i];
+              const ext = f.name.includes(".")
+                ? f.name.split(".").pop().toLowerCase()
+                : "";
+              if (!ALLOWED_EXTS.includes(ext)) {
+                this.errorMessage = `فرمت فایل «${f.name}» مجاز نیست. فقط فایل‌های PDF, Word, JPG, PNG, ZIP, RAR مجاز هستند.`;
+                continue;
+              }
+              const sizeStr =
+                f.size >= 1024 * 1024
+                  ? (f.size / (1024 * 1024)).toFixed(2) + " MB"
+                  : Math.max(1, Math.round(f.size / 1024)) + " KB";
+
               this.actualFiles.push({
-                id: Date.now() + i,
-                fileObj: files[i],
-                name: files[i].name,
-                size: (files[i].size / (1024 * 1024)).toFixed(1) + "MB",
+                id: Date.now() + Math.random() + i,
+                fileObj: f,
+                name: f.name,
+                size: sizeStr,
               });
             }
+            event.target.value = "";
           },
 
           removeFile(id) {
             this.actualFiles = this.actualFiles.filter((f) => f.id !== id);
           },
 
+          copyTrackingCode() {
+            if (!this.trackingCode) return;
+            navigator.clipboard.writeText(this.trackingCode);
+            this.copied = true;
+            setTimeout(() => {
+              this.copied = false;
+            }, 2000);
+          },
+
           resetForm() {
             this.actualFiles = [];
             this.formData = { name: "", phone: "", desc: "" };
+            this.trackingCode = "";
+            this.errorMessage = "";
             this.showSuccess = false;
           },
 
           async submitOrder() {
-            if (
-              this.actualFiles.length === 0 ||
-              !this.formData.name ||
-              !this.formData.phone
-            ) {
-              alert("لطفا فایل، نام و شماره تماس را وارد کنید!");
+            this.errorMessage = "";
+            const cleanName = (this.formData.name || "").trim();
+            const cleanPhone = toEnglishDigits(this.formData.phone || "").replace(/[\s\-()]/g, "");
+
+            if (this.actualFiles.length === 0) {
+              this.errorMessage = "لطفاً حداقل یک فایل برای چاپ انتخاب کنید.";
+              return;
+            }
+            if (!cleanName) {
+              this.errorMessage = "لطفاً نام و نام‌خانوادگی خود را وارد کنید.";
+              return;
+            }
+            if (!/^09\d{9}$/.test(cleanPhone)) {
+              this.errorMessage = "شماره موبایل معتبر نیست. لطفاً شماره ۱۱ رقمی با فرمت 09xxxxxxxxx وارد کنید.";
               return;
             }
 
             this.isUploading = true;
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute("content");
 
-            let formPayload = new FormData();
-            formPayload.append("name", this.formData.name);
-            formPayload.append("phone", this.formData.phone);
-            formPayload.append("desc", this.formData.desc);
+            const formPayload = new FormData();
+            formPayload.append("csrf_token", csrfToken);
+            formPayload.append("name", cleanName);
+            formPayload.append("phone", cleanPhone);
+            formPayload.append("desc", this.formData.desc || "");
 
             this.actualFiles.forEach((f) => {
               formPayload.append("files[]", f.fileObj);
             });
 
             try {
-              let response = await fetch("/", {
+              const response = await fetch(UPLOAD_URL, {
                 method: "POST",
+                headers: {
+                  "X-CSRFToken": csrfToken,
+                  "X-Requested-With": "XMLHttpRequest",
+                },
                 body: formPayload,
               });
 
-              let result = await response.json();
+              const result = await response.json();
 
-              if (result.status === "success") {
+              if (response.ok && result.status === "success") {
+                this.trackingCode = result.tracking_code || "";
                 this.showSuccess = true;
               } else {
-                alert("خطا در ثبت سفارش: " + result.message);
+                this.errorMessage = result.message || "خطا در ثبت سفارش. لطفاً مجدداً تلاش کنید.";
               }
-            } catch (error) {
-              // در صورتی که بک‌اند هنوز دیتای JSON را برنمی‌گرداند،
-              // برای تست ظاهر فرم این بخش به طور موقت موفقیت آمیز در نظر گرفته می‌شود
-              this.showSuccess = true;
+            } catch (_err) {
+              this.errorMessage = "خطا در ارتباط با سرور. اتصال اینترنت یا حجم فایل‌های ارسالی را بررسی کنید.";
             } finally {
               this.isUploading = false;
             }
