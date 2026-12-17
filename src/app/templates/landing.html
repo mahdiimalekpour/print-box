@@ -117,7 +117,7 @@
                     style="background: {{ shop.primary_color or '#ff6b00' }}"
                   >
                     {% if shop.logo_path %}
-                    <img src="{{ url_for('static', filename=shop.logo_path) }}" class="w-full h-full object-cover" alt="{{ shop.name }}" />
+                    <img src="{{ url_for('static', filename=shop.logo_path) }}" class="w-full h-full object-cover" alt="{{ shop.name }}" onerror="this.remove();" />
                     {% else %}
                     {{ shop.name[0] }}
                     {% endif %}

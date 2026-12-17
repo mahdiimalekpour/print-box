@@ -193,6 +193,7 @@
 
       .main {
         flex: 1;
+        min-width: 0;
         margin-right: var(--sidebar-w);
         display: flex;
         flex-direction: column;
@@ -251,9 +252,8 @@
         .content-wrap { padding: 16px; }
         .topbar { padding: 0 16px; }
       }
-
-      {% block extra_css %}{% endblock %}
     </style>
+    {% block extra_css %}{% endblock %}
   </head>
   <body>
     <div class="app">
