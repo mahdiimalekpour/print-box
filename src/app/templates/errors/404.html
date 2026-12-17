@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>صفحه یافت نشد (۴۰۴) | پرینت‌باکس</title>
+    <link
+      href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Vazirmatn", sans-serif;
+        background: #f3f4f6;
+        color: #111827;
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+      }
+      .box {
+        background: #fff;
+        max-width: 420px;
+        width: 100%;
+        padding: 36px 28px;
+        border-radius: 24px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      }
+      .code {
+        font-size: 42px;
+        font-weight: 900;
+        color: #ff6b00;
+        margin-bottom: 8px;
+      }
+      h1 {
+        font-size: 18px;
+        margin: 0 0 10px;
+      }
+      p {
+        font-size: 13px;
+        color: #6b7280;
+        line-height: 1.8;
+        margin-bottom: 24px;
+      }
+      a {
+        display: inline-block;
+        background: #1f4d74;
+        color: #fff;
+        text-decoration: none;
+        padding: 11px 22px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 800;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="box">
+      <div class="code">۴۰۴</div>
+      <h1>صفحه یا چاپخانه مورد نظر یافت نشد</h1>
+      <p>ممکن است آدرس اختصاصی چاپخانه را اشتباه وارد کرده باشید یا لینک منقضی شده باشد.</p>
+      <a href="{{ url_for('main.landing') }}">مشاهده صفحه اصلی پرینت‌باکس</a>
+    </div>
+  </body>
+</html>
