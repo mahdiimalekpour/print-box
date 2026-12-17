@@ -1,0 +1,15 @@
+.git
+venv
+.venv
+__pycache__
+*.pyc
+demo
+docs
+designs
+tests
+src/.env
+src/app/static/uploads/*
+!src/app/static/uploads/.gitkeep
+!src/app/static/uploads/orders/
+src/app/static/uploads/orders/*
+!src/app/static/uploads/orders/.gitkeep

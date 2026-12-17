@@ -1,9 +1,12 @@
+import os
+
 from flask import Flask, abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import LoginManager, current_user
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFError, CSRFProtect
 from werkzeug.exceptions import RequestEntityTooLarge
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import Config
 
@@ -36,8 +39,14 @@ def create_app(config_overrides: dict | None = None):
     if config_overrides:
         app.config.update(config_overrides)
 
+    # پشتیبانی صحیح از HTTPS و دامنه‌های پروکسی‌شده (Render, Railway, Liara, Nginx)
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
+
     # خروجی خوانا برای رشته‌های فارسی در JSON و فیلتر tojson
     app.json.ensure_ascii = False
+
+    # اطمینان از وجود پوشه‌های ذخیره فایل آپلود
+    os.makedirs(os.path.join(app.root_path, "static", "uploads", "orders"), exist_ok=True)
 
     db.init_app(app)
     login_manager.init_app(app)
@@ -97,5 +106,18 @@ def create_app(config_overrides: dict | None = None):
 
         app.register_blueprint(main)
         app.register_blueprint(superadmin_bp)
+
+        # مقداردهی اولیه خودکار دیتابیس دمو در محیط ابری (فقط اگر دیتابیس خالی باشد)
+        if app.config.get("AUTO_SEED") and not app.config.get("TESTING"):
+            from sqlalchemy.exc import IntegrityError
+
+            db.create_all()
+            try:
+                if models.Admin.query.count() == 0:
+                    from seed import seed_database
+
+                    seed_database(app)
+            except IntegrityError:
+                db.session.rollback()
 
     return app

@@ -75,11 +75,27 @@
 | :---: | :---: |
 | <img src="docs/screenshots/06-admin-settings-qr.png" alt="تنظیمات و QR Code چاپخانه" width="440" /> | <img src="docs/screenshots/07-superadmin-saas.png" alt="پنل سوپرادمین SaaS" width="440" /> |
 
-### 🎬 ویدیوی دمو و اسکریپت ضبط خودکار (Playwright)
+### 🎬 ویدیوی دمو، استقرار آنلاین (Live Demo) و اسکریپت ضبط خودکار
 
-- **ویدیوی معرفی پروژه:** `[لینک ویدیوی نهایی پس از انتشار قرار می‌گیرد — Placeholder]`
-- **نسخه اجرایی آنلاین (Live MVP):** `[لینک سرور پس از استقرار قرار می‌گیرد — Placeholder]`
-- برای بازتولید خودکار ویدیوی دموی Full HD (`1920x1080`) از سناریوی کامل پروژه (مشتری + مدیر چاپخانه + سوپرادمین)، اسکریپت آماده [`demo/record_demo.py`](demo/record_demo.py) در مخزن قرار دارد:
+- **نسخه اجرایی آنلاین (Live Demo):** `[لینک سرور پس از استقرار با یک کلیک در زیر قرار می‌گیرد]`
+- **ویدیوی معرفی پروژه:** `[لینک ویدیوی نهایی پس از انتشار قرار می‌گیرد]`
+
+#### ☁️ راه‌اندازی دموی آنلاین با یک کلیک روی سرور ابری (Render / Railway / Docker)
+پروژه به‌صورت کامل برای اجرای ابری (`wsgi.py`، `gunicorn`، `ProxyFix` برای لینک‌های HTTPS در QR Code و `AUTO_SEED=true` جهت ساخت خودکار دیتابیس دمو در اولین اجرا) پیکربندی شده است:
+
+- **استقرار رایگان روی Render (شامل دیتابیس PostgreSQL و سرور وب):**
+  
+  [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/mahdiimalekpour/print-box)
+  
+  *(فایل [`render.yaml`](render.yaml) به‌طور خودکار سرویس وب و دیتابیس رایگان PostgreSQL را می‌سازد و داده‌های دمو را مقداردهی اولیه می‌کند.)*
+- **استقرار روی Railway / Liara / Heroku:** فایل [`Procfile`](Procfile) در ریشه مخزن آماده است؛ کافیست متغیرهای `DATABASE_URL` و `AUTO_SEED=true` را تنظیم کنید.
+- **اجرا با Docker (مناسب برای Hugging Face Spaces، Fly.io و سرور شخصی):**
+  ```powershell
+  docker build -t printbox-mvp .
+  docker run -p 7860:7860 -e DATABASE_URL="sqlite:///demo.db" -e AUTO_SEED=true printbox-mvp
+  ```
+
+- برای ضبط خودکار ویدیوی دموی Full HD (`1920x1080`) از سناریوی کامل پروژه روی سیستم خودتان، اسکریپت [`demo/record_demo.py`](demo/record_demo.py) آماده است:
   ```powershell
   python demo/record_demo.py
   ```
@@ -147,6 +163,9 @@ print-box/
 │   ├── test-report.{md,pdf}        # گزارش آزمایش خودکار و ارزیابی کاربری
 │   └── business-proposal.pdf       # طرح توجیهی پروژه
 ├── designs/ui-designs/             # فایل‌های طراحی اولیه رابط کاربری (Figma)
+├── render.yaml                     # تنظیمات استقرار خودکار با یک کلیک روی Render (Web + PostgreSQL)
+├── Procfile                        # دستور اجرای سرور عملیاتی Gunicorn برای Railway / Liara / Heroku
+├── Dockerfile                      # تصویر آماده کانتینری برای Docker / Hugging Face / سرور شخصی
 ├── .env.example                    # الگوی متغیرهای محیطی بدون اطلاعات حساس
 ├── .gitignore                      # نادیده‌گرفتن .env، محیط مجازی، فایل‌های آپلودی و ویدیوهای حجیم
 └── README.md                       # مستند اصلی مخزن
