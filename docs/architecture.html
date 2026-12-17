@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>مستند فنی و معماری نرم‌افزار پرینت‌باکس (PrintBox) — نسخه MVP</title>
+    <link
+      href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css"
+      rel="stylesheet"
+    />
+    <style>
+      @page {
+        size: A4 portrait;
+        margin: 15mm 14mm;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      :root {
+        --navy: #1f4d74;
+        --navy-dark: #0f2942;
+        --orange: #ff6b00;
+        --slate-900: #0f172a;
+        --slate-700: #334155;
+        --slate-600: #475569;
+        --slate-500: #64748b;
+        --slate-200: #e2e8f0;
+        --slate-100: #f1f5f9;
+        --slate-50: #f8fafc;
+      }
+
+      body {
+        font-family: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+        color: var(--slate-900);
+        background: #e5e7eb;
+        margin: 0;
+        padding: 28px 16px;
+        line-height: 1.85;
+        font-size: 13px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .doc-container {
+        max-width: 210mm;
+        margin: 0 auto;
+        background: #ffffff;
+        padding: 36px 42px;
+        border-radius: 18px;
+        box-shadow: 0 12px 36px rgba(15, 23, 42, 0.1);
+      }
+
+      @media print {
+        body {
+          background: #ffffff;
+          padding: 0;
+          font-size: 11.5px;
+        }
+        .doc-container {
+          max-width: 100%;
+          padding: 0;
+          box-shadow: none;
+          border-radius: 0;
+        }
+      }
+
+      /* سرصفحه رسمی مستند */
+      .cover-banner {
+        background: linear-gradient(135deg, #0f2942 0%, #1f4d74 70%, #2b6cb0 100%);
+        color: #ffffff;
+        border-radius: 16px;
+        padding: 28px 32px;
+        margin-bottom: 28px;
+        border-bottom: 5px solid var(--orange);
+        break-inside: avoid;
+      }
+
+      .cover-badge {
+        display: inline-block;
+        background: rgba(255, 107, 0, 0.95);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 800;
+        padding: 4px 12px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+      }
+
+      .cover-banner h1 {
+        margin: 0 0 8px;
+        font-size: 22px;
+        font-weight: 900;
+        line-height: 1.45;
+      }
+
+      .cover-banner p {
+        margin: 0 0 16px;
+        font-size: 13px;
+        color: #dbeafe;
+      }
+
+      .cover-meta {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 12px 16px;
+        border-radius: 12px;
+        font-size: 11.5px;
+      }
+
+      .cover-meta div strong {
+        color: #fed7aa;
+        display: block;
+        font-size: 10.5px;
+      }
+
+      h2 {
+        font-size: 17px;
+        font-weight: 900;
+        color: var(--navy);
+        border-right: 5px solid var(--orange);
+        padding-right: 12px;
+        margin: 30px 0 14px;
+        background: var(--slate-50);
+        padding-top: 7px;
+        padding-bottom: 7px;
+        border-radius: 8px 0 0 8px;
+        break-after: avoid;
+      }
+
+      h3 {
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--navy-dark);
+        margin: 18px 0 8px;
+        break-after: avoid;
+      }
+
+      p {
+        margin: 0 0 10px;
+        color: var(--slate-700);
+        text-align: justify;
+      }
+
+      ul,
+      ol {
+        margin: 0 0 14px;
+        padding-right: 22px;
+        color: var(--slate-700);
+      }
+
+      li {
+        margin-bottom: 6px;
+      }
+
+      code {
+        font-family: Consolas, "Courier New", monospace;
+        background: var(--slate-100);
+        color: #b45309;
+        padding: 1px 6px;
+        border-radius: 5px;
+        font-size: 0.92em;
+        direction: ltr;
+        unicode-bidi: embed;
+      }
+
+      pre {
+        background: #0f172a;
+        color: #f8fafc;
+        padding: 14px 18px;
+        border-radius: 12px;
+        direction: ltr;
+        text-align: left;
+        overflow-x: auto;
+        font-family: Consolas, "Vazirmatn", "Segoe UI", monospace;
+        font-size: 11.5px;
+        line-height: 1.75;
+        margin: 10px 0 16px;
+        break-inside: avoid;
+      }
+
+      pre code {
+        background: transparent;
+        color: inherit;
+        padding: 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 12px 0 20px;
+        font-size: 12px;
+      }
+
+      th,
+      td {
+        border: 1px solid var(--slate-200);
+        padding: 9px 12px;
+        text-align: right;
+        vertical-align: top;
+      }
+
+      th {
+        background: #eff6ff;
+        color: var(--navy-dark);
+        font-weight: 900;
+      }
+
+      tr {
+        break-inside: avoid;
+      }
+
+      tbody tr:nth-child(even) {
+        background: #fafcff;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 16px;
+      }
+
+      .layer-card {
+        border: 1px solid var(--slate-200);
+        border-radius: 12px;
+        padding: 14px 16px;
+        background: #ffffff;
+        break-inside: avoid;
+      }
+
+      .layer-card h4 {
+        margin: 0 0 6px;
+        font-size: 13px;
+        font-weight: 900;
+        color: var(--navy);
+      }
+
+      .layer-card p {
+        margin: 0;
+        font-size: 12px;
+      }
+
+      .flow-step {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        background: var(--slate-50);
+        border: 1px solid var(--slate-200);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+        break-inside: avoid;
+      }
+
+      .flow-num {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: var(--navy);
+        color: #fff;
+        font-weight: 900;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .diagram-box {
+        border: 1px solid var(--slate-200);
+        background: #ffffff;
+        border-radius: 14px;
+        padding: 16px;
+        margin: 14px 0 22px;
+        text-align: center;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .diagram-caption {
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--slate-600);
+        margin-bottom: 10px;
+      }
+
+      .diagram-box svg {
+        width: 100%;
+        height: auto;
+        max-width: 100%;
+        font-family: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+      }
+
+      .erd-svg,
+      .erd-svg text {
+        direction: ltr !important;
+        unicode-bidi: isolate;
+      }
+
+      .erd-svg .rtl-title {
+        direction: rtl !important;
+      }
+
+      .page-break {
+        page-break-before: always;
+        break-before: page;
+      }
+
+      .footer-note {
+        margin-top: 28px;
+        padding-top: 14px;
+        border-top: 1px solid var(--slate-200);
+        text-align: center;
+        font-size: 11px;
+        color: var(--slate-500);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="doc-container">
+      <!-- سرصفحه مستند -->
+      <header class="cover-banner">
+        <span class="cover-badge">مستند رسمی معماری نرم‌افزار — فاز ۳ (نسخه MVP)</span>
+        <h1>سامانه ابری مدیریت سفارش چاپخانه‌ها «پرینت‌باکس (PrintBox)»</h1>
+        <p>
+          مستندات فنی پشته فناوری، معماری چندمستأجری (Multi-Tenant SaaS)، جریان داده، مدل پایگاه داده و راهنمای راه‌اندازی
+        </p>
+        <div class="cover-meta">
+          <div>
+            <strong>معماری سامانه</strong>
+            Flask Blueprints + Multi-Tenant SaaS
+          </div>
+          <div>
+            <strong>پایگاه داده و ذخیره‌سازی</strong>
+            PostgreSQL + ایزوله‌سازی فایل بر پایه UUID
+          </div>
+          <div>
+            <strong>امنیت و بومی‌سازی</strong>
+            CSRFProtect + RBAC + تقویم هجری شمسی
+          </div>
+        </div>
+      </header>
+
+      <!-- بخش ۱ -->
+      <section>
+        <h2>۱. معرفی فناوری‌ها و ابزارها (Technology Stack)</h2>
+        <p>
+          پشته فنی نسخه MVP پرینت‌باکس بر اساس نیازمندی‌های عملیاتی چاپخانه‌ها شامل پایداری تراکنش‌های مالی/سفارشی، تفکیک امن داده‌های هر چاپخانه، سرعت بارگذاری بالا روی تلفن همراه مشتریان و سهولت استقرار انتخاب شده است:
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 18%">بخش / لایه</th>
+              <th style="width: 24%">فناوری / کتابخانه</th>
+              <th>نقش و دلیل انتخاب در پروژه پرینت‌باکس</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>هسته بک‌اند</strong></td>
+              <td><code>Python 3.11+</code> &amp; <code>Flask 3.0.3</code></td>
+              <td>سبکی، خوانایی بالا و پشتیبانی بومی از الگوی Application Factory و Blueprints برای تفکیک ماژول سوپرادمین از پنل چاپخانه‌ها.</td>
+            </tr>
+            <tr>
+              <td><strong>پایگاه داده و ORM</strong></td>
+              <td><code>PostgreSQL</code> &amp; <code>Flask-SQLAlchemy 3.1</code></td>
+              <td>تضمین یکپارچگی رابطه‌ای، قیود یکتایی ترکیبی (<code>UniqueConstraint</code>) بین چاپخانه و موبایل مشتری و ایمنی در برابر SQL Injection.</td>
+            </tr>
+            <tr>
+              <td><strong>احراز هویت و امنیت</strong></td>
+              <td><code>Flask-Login</code> &amp; <code>Flask-WTF</code></td>
+              <td>مدیریت نشست مدیران، هش کردن امن رمزهای عبور با Werkzeug و حفاظت سرتاسری فرم‌ها و درخواست‌های AJAX در برابر حملات CSRF.</td>
+            </tr>
+            <tr>
+              <td><strong>بومی‌سازی شمسی</strong></td>
+              <td><code>jdatetime</code></td>
+              <td>تبدیل دقیق تاریخ‌ها به هجری شمسی از طریق فیلتر Jinja (<code>to_jalali</code>) و محاسبه دقیق بازه فروردین تا اسفند در نمودار عملکرد سالانه.</td>
+            </tr>
+            <tr>
+              <td><strong>تولید کد دوبعدی و فایل</strong></td>
+              <td><code>qrcode[pil]</code>, <code>zipfile</code>, <code>csv</code></td>
+              <td>تولید در حافظه تصویر PNG برای QR Code اختصاصی میز چاپخانه، تجمیع یکجای فایل‌های سفارش به صورت ZIP و خروجی اکسل با انکودینگ <code>utf-8-sig</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>رابط کاربری (UI)</strong></td>
+              <td><code>Tailwind CSS</code>, <code>Alpine.js</code>, <code>Chart.js</code></td>
+              <td>فرم آپلود موبایل‌محور سریع بدون نیاز به بیلد سنگین فرانت‌اند، تعاملات واکنش‌گرا و رسم نمودار خطی آمار سفارشات و مشتریان.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- بخش ۲ -->
+      <section>
+        <h2>۲. معرفی بخش‌های اصلی سیستم و وظیفه هر بخش</h2>
+        <div class="grid-2">
+          <div class="layer-card">
+            <h4>۱. لایه عمومی مشتریان (<code>/</code> و <code>/&lt;shop_slug&gt;</code>)</h4>
+            <p>
+              مسیر ریشه <code>/</code> صفحه معرفی پرینت‌باکس و فهرست دمو را نمایش می‌دهد. مسیر پویا <code>/&lt;shop_slug&gt;</code> چاپخانه را شناسایی کرده، در صورت فعال بودن اشتراک فرم اختصاصی آپلود فایل را با رنگ و لوگوی همان چاپخانه نمایش می‌دهد و در پایان کد رهگیری ۸ کاراکتری صادر می‌کند.
+            </p>
+          </div>
+
+          <div class="layer-card">
+            <h4>۲. لایه مدیریت چاپخانه (<code>/admin/*</code>)</h4>
+            <p>
+              محافظت‌شده با دکوراتور <code>@shop_admin_required</code>. شامل داشبورد آماری شمسی، مدیریت و تغییر وضعیت سفارش‌ها، مودال جزئیات سفارش، دانلود تکی و گروهی (ZIP) فایل‌ها، خروجی اکسل مشتریان، سفارشی‌سازی برندینگ و دانلود/چاپ QR Code اختصاصی است.
+            </p>
+          </div>
+
+          <div class="layer-card">
+            <h4>۳. لایه مدیریت کل پلتفرم (<code>/superadmin/*</code>)</h4>
+            <p>
+              پیاده‌سازی‌شده در Blueprint مجزا (<code>app/superadmin.py</code>) با دکوراتور <code>@superadmin_required</code>. وظیفه تعریف چاپخانه جدید به همراه اکانت مدیر آن، پایش فضای مصرفی، تمدید اشتراک (+۳۰ روز و +۱ سال) و فعال/مسدودسازی چاپخانه‌ها را بر عهده دارد.
+            </p>
+          </div>
+
+          <div class="layer-card">
+            <h4>۴. لایه ابزارها و امنیت (<code>utils.py</code> و <code>__init__.py</code>)</h4>
+            <p>
+              شامل اعتبارسنجی شماره موبایل ایران (<code>09xxxxxxxxx</code>) با تبدیل ارقام فارسی، بررسی پسوند و سقف حجم ۵۰ مگابایتی فایل‌ها، جلوگیری از انتخاب نامک‌های رزروشده سیستمی، حفاظت CSRF و مسدودسازی دسترسی مستقیم به پوشه آپلودها با هوک <code>before_request</code>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- بخش ۳ -->
+      <section>
+        <h2>۳. نحوه ارتباط اجزای نرم‌افزار (Request/Response Flow)</h2>
+
+        <div class="flow-step">
+          <div class="flow-num">۱</div>
+          <div>
+            <strong>اسکن QR Code و باز کردن درگاه چاپخانه (<code>GET /&lt;shop_slug&gt;</code>):</strong>
+            درخواست مشتری به <code>routes.shop_upload</code> می‌رسد. رکورد چاپخانه از PostgreSQL واکشی شده و متد <code>shop.is_subscription_valid()</code> وضعیت فعال بودن و تاریخ انقضا را کنترل می‌کند. در صورت انقضا، صفحه «سرویس این چاپخانه موقتاً غیرفعال است» برگردانده می‌شود؛ در غیر این صورت قالب موبایلی همراه با توکن CSRF رندر می‌گردد.
+          </div>
+        </div>
+
+        <div class="flow-step">
+          <div class="flow-num">۲</div>
+          <div>
+            <strong>اعتبارسنجی و ثبت اتمیک سفارش (<code>POST /&lt;shop_slug&gt;</code>):</strong>
+            فایل‌ها و مشخصات مشتری توسط <code>fetch</code> به همراه هدر <code>X-CSRFToken</code> ارسال می‌شوند. سرور توکن CSRF، سقف حجم ۵۰ مگابایت، فرمت موبایل ایران و لیست سفید پسوندها (<code>pdf, doc, docx, jpg, jpeg, png, zip, rar</code>) را بررسی می‌کند. سپس مشتری در محدوده همان <code>shop_id</code> بازیابی یا ایجاد شده، رکورد <code>Order</code> ثبت می‌شود، فایل‌ها با نام یکتای <code>UUID</code> در مسیر <code>uploads/orders/&lt;shop_id&gt;/&lt;order_id&gt;/</code> ذخیره می‌شوند و متادیتا در <code>OrderFile</code> درج و <code>commit</code> می‌گردد.
+          </div>
+        </div>
+
+        <div class="flow-step">
+          <div class="flow-num">۳</div>
+          <div>
+            <strong>پایش ایزوله و دانلود امن فایل‌ها در پنل چاپخانه (<code>/admin/orders</code>):</strong>
+            مدیر چاپخانه پس از احراز هویت تنها رکوردهایی را می‌بیند که شرط <code>shop_id == current_user.shop_id</code> را دارند. با باز کردن مودال سفارش، مسیر <code>GET /admin/api/orders/&lt;id&gt;</code> لیست فایل‌ها را برمی‌گرداند و اپراتور از طریق مسیرهای کنترل‌شده <code>/admin/files/&lt;file_id&gt;/download</code> (تکی با نام اصلی فایل) یا <code>/admin/orders/&lt;order_id&gt;/download-zip</code> (فشرده‌سازی در حافظه با <code>io.BytesIO</code>) فایل‌ها را برای چاپ دریافت می‌کند.
+          </div>
+        </div>
+      </section>
+
+      <!-- بخش ۴ -->
+      <section>
+        <h2>۴. روش ذخیره‌سازی و مدیریت داده‌ها (Database &amp; File Storage)</h2>
+        <p>
+          معماری داده بر پایه الگوی <strong>Shared Database, Shared Schema Multi-Tenancy</strong> طراحی شده است که در آن ستون کلید خارجی <code>shop_id</code> مرز منطقی داده‌های هر چاپخانه را مشخص می‌سازد:
+        </p>
+        <ul>
+          <li>
+            <strong>حل چالش مشتریان مشترک بین چند چاپخانه:</strong> در جدول <code>customer</code> به‌جای یکتایی سراسری شماره موبایل، قید یکتایی ترکیبی <code>uq_shop_customer_mobile (shop_id, mobile_number)</code> تعریف شده است؛ بنابراین یک شهروند واحد می‌تواند با شماره همراه خود در چندین چاپخانه عضو پرینت‌باکس سفارش ثبت کند و پروفایل او در هر چاپخانه کاملاً مستقل خواهد بود.
+          </li>
+          <li>
+            <strong>ایمن‌سازی فایل‌سیستم و کنترل سهمیه فضا:</strong> فایل‌ها روی دیسک با نام تصادفی <code>uuid4().hex</code> ذخیره می‌شوند تا خطر Path Traversal و تداخل اسامی فارسی از بین برود. همچنین هوک <code>protect_direct_order_uploads</code> در <code>app/__init__.py</code> هرگونه درخواست مستقیم به مسیر <code>/static/uploads/orders/*</code> را با کد <code>403 Forbidden</code> رد می‌کند. مجموع ستون <code>file_size_bytes</code> نیز پیش از هر آپلود با سقف <code>shop.storage_limit_mb</code> کنترل می‌شود.
+          </li>
+        </ul>
+      </section>
+
+      <!-- بخش ۵: نمودارهای رندرشده SVG -->
+      <section>
+        <h2>۵. نمودارهای معماری نرم‌افزار و پایگاه داده</h2>
+
+        <!-- نمودار ۱: معماری سیستم -->
+        <div class="diagram-box">
+          <div class="diagram-caption">شکل ۱: نمودار معماری کلان چندمستأجری پرینت‌باکس (System Architecture Diagram)</div>
+          <svg viewBox="0 0 900 530" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f4d74" />
+              </marker>
+              <marker id="arrowOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c" />
+              </marker>
+            </defs>
+
+            <!-- پس‌زمینه لایه ۱: کاربران -->
+            <rect x="20" y="14" width="860" height="92" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5,4" />
+            <text x="840" y="33" text-anchor="middle" font-size="10.5" font-weight="800" fill="#64748b">لایه کاربران</text>
+
+            <rect x="575" y="42" width="220" height="50" rx="10" fill="#fff7ed" stroke="#fb923c" stroke-width="1.6" />
+            <text x="685" y="63" text-anchor="middle" font-size="12.5" font-weight="800" fill="#9a3412">مشتری چاپخانه (موبایل)</text>
+            <text x="685" y="81" text-anchor="middle" font-size="10.5" fill="#c2410c">اسکن QR و ارسال فایل در /shop_slug</text>
+
+            <rect x="340" y="42" width="220" height="50" rx="10" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.6" />
+            <text x="450" y="63" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1e3a8a">مدیر چاپخانه (Shop Admin)</text>
+            <text x="450" y="81" text-anchor="middle" font-size="10.5" fill="#1d4ed8">مدیریت سفارش، دانلود ZIP، اکسل و QR</text>
+
+            <rect x="105" y="42" width="220" height="50" rx="10" fill="#f0fdf4" stroke="#4ade80" stroke-width="1.6" />
+            <text x="215" y="63" text-anchor="middle" font-size="12.5" font-weight="800" fill="#14532d">سوپرادمین پلتفرم (SaaS)</text>
+            <text x="215" y="81" text-anchor="middle" font-size="10.5" fill="#15803d">ساخت چاپخانه و مدیریت اشتراک‌ها</text>
+
+            <!-- فلش‌ها از کاربران به لایه امنیت -->
+            <line x1="685" y1="92" x2="685" y2="128" stroke="#ea580c" stroke-width="1.8" marker-end="url(#arrowOrange)" />
+            <line x1="450" y1="92" x2="450" y2="128" stroke="#1f4d74" stroke-width="1.8" marker-end="url(#arrowBlue)" />
+            <line x1="215" y1="92" x2="215" y2="128" stroke="#1f4d74" stroke-width="1.8" marker-end="url(#arrowBlue)" />
+
+            <!-- لایه ۲: گیت‌وی امنیتی Flask -->
+            <rect x="40" y="132" width="820" height="60" rx="12" fill="#1e293b" stroke="#0f172a" />
+            <text x="450" y="157" text-anchor="middle" font-size="13" font-weight="900" fill="#ffffff">
+              لایه امنیت و میان‌افزار هسته Flask (app/__init__.py)
+            </text>
+            <text x="450" y="178" text-anchor="middle" font-size="11" fill="#cbd5e1">
+              CSRFProtect (Flask-WTF)  •  MAX_CONTENT_LENGTH (50MB)  •  مسدودساز /static/uploads/orders/ (403)  •  دکوراتورهای RBAC
+            </text>
+
+            <!-- فلش‌ها از امنیت به ماژول‌ها -->
+            <line x1="685" y1="192" x2="685" y2="236" stroke="#ea580c" stroke-width="1.8" marker-end="url(#arrowOrange)" />
+            <line x1="450" y1="192" x2="450" y2="236" stroke="#1f4d74" stroke-width="1.8" marker-end="url(#arrowBlue)" />
+            <line x1="215" y1="192" x2="215" y2="236" stroke="#1f4d74" stroke-width="1.8" marker-end="url(#arrowBlue)" />
+
+            <!-- لایه ۳: هسته اپلیکیشن Flask -->
+            <rect x="20" y="216" width="860" height="184" rx="14" fill="#f8fafc" stroke="#94a3b8" />
+            <text x="842" y="233" text-anchor="middle" font-size="10.5" font-weight="800" fill="#475569">هسته Flask</text>
+
+            <!-- ۳ Blueprint / ماژول -->
+            <rect x="575" y="240" width="225" height="84" rx="11" fill="#ffffff" stroke="#fb923c" stroke-width="1.8" />
+            <text x="687" y="263" text-anchor="middle" font-size="12.2" font-weight="900" fill="#c2410c">درگاه عمومی و مشتری (routes.py)</text>
+            <text x="687" y="283" text-anchor="middle" font-size="10.6" fill="#334155">GET / (لندینگ) • GET, POST /shop_slug</text>
+            <text x="687" y="302" text-anchor="middle" font-size="10.3" fill="#64748b">بررسی اشتراک + ثبت سفارش + کد رهگیری</text>
+
+            <rect x="337" y="240" width="225" height="84" rx="11" fill="#ffffff" stroke="#2f5f96" stroke-width="1.8" />
+            <text x="450" y="263" text-anchor="middle" font-size="12.2" font-weight="900" fill="#1f4d74">پنل ایزوله چاپخانه (routes.py)</text>
+            <text x="450" y="283" text-anchor="middle" font-size="10.6" fill="#334155">/admin/dashboard, orders, users, settings</text>
+            <text x="450" y="302" text-anchor="middle" font-size="10.3" fill="#64748b">فیلتر روی shop_id • دانلود تکی و ZIP • اکسل</text>
+
+            <rect x="100" y="240" width="225" height="84" rx="11" fill="#ffffff" stroke="#16a34a" stroke-width="1.8" />
+            <text x="212" y="263" text-anchor="middle" font-size="12.2" font-weight="900" fill="#15803d">پنل سوپرادمین (superadmin.py)</text>
+            <text x="212" y="283" text-anchor="middle" font-size="10.6" fill="#334155">/superadmin/ • create • extend • toggle</text>
+            <text x="212" y="302" text-anchor="middle" font-size="10.3" fill="#64748b">تعریف مستأجر جدید و تمدید +۳۰ روز / +۱ سال</text>
+
+            <!-- نوار سرویس‌های مشترک utils.py -->
+            <rect x="100" y="338" width="700" height="46" rx="10" fill="#eff6ff" stroke="#93c5fd" />
+            <text x="450" y="358" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">
+              ماژول ابزارها و سرویس‌های مشترک (app/utils.py)
+            </text>
+            <text x="450" y="375" text-anchor="middle" font-size="10.5" fill="#3b82f6">
+              تبدیل تاریخ شمسی (jdatetime)  •  تولید تصویر QR Code (qrcode)  •  اعتبارسنجی موبایل ایران (09xxxxxxxxx) و پسوند فایل‌ها
+            </text>
+
+            <!-- فلش‌ها به لایه ذخیره‌سازی -->
+            <line x1="285" y1="400" x2="285" y2="436" stroke="#1f4d74" stroke-width="2" marker-end="url(#arrowBlue)" />
+            <line x1="640" y1="400" x2="640" y2="436" stroke="#ea580c" stroke-width="2" marker-end="url(#arrowOrange)" />
+
+            <!-- لایه ۴: دیتابیس و فایل‌سیستم -->
+            <rect x="100" y="440" width="370" height="72" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8" />
+            <text x="285" y="466" text-anchor="middle" font-size="13" font-weight="900" fill="#312e81">
+              پایگاه داده رابطه‌ای PostgreSQL (models.py)
+            </text>
+            <text x="285" y="486" text-anchor="middle" font-size="10.8" fill="#4338ca">
+              جداول: shop • admin • customer • order • order_file
+            </text>
+            <text x="285" y="503" text-anchor="middle" font-size="10" fill="#6366f1">
+              تفکیک کامل رکوردها بر اساس کلید خارجی shop_id
+            </text>
+
+            <rect x="490" y="440" width="310" height="72" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="1.8" />
+            <text x="645" y="466" text-anchor="middle" font-size="13" font-weight="900" fill="#9a3412">
+              فضای ذخیره‌سازی امن فایل‌ها (File Storage)
+            </text>
+            <text x="645" y="486" text-anchor="middle" font-size="10.6" fill="#c2410c" style="direction: ltr">
+              uploads/orders/&lt;shop_id&gt;/&lt;order_id&gt;/&lt;uuid&gt;.&lt;ext&gt;
+            </text>
+            <text x="645" y="503" text-anchor="middle" font-size="10" fill="#ea580c">
+              عدم دسترسی مستقیم عمومی + کنترل سقف storage_limit_mb
+            </text>
+          </svg>
+        </div>
+
+        <!-- نمودار ۲: ERD دیتابیس -->
+        <div class="diagram-box">
+          <div class="diagram-caption">شکل ۲: نمودار موجودیت-رابطه پایگاه داده (Database ERD — روابط ۱ به چند Multi-Tenant)</div>
+          <svg class="erd-svg" viewBox="0 0 900 470" xmlns="http://www.w3.org/2000/svg" direction="ltr">
+            <!-- خطوط ارتباطی 1 به چند -->
+            <path d="M 280 175 L 315 175 L 315 100 L 350 100" fill="none" stroke="#1f4d74" stroke-width="2" />
+            <text x="288" y="168" text-anchor="start" font-size="11" font-weight="900" fill="#1f4d74">1</text>
+            <text x="320" y="93" text-anchor="start" font-size="11" font-weight="900" fill="#1f4d74">0..N</text>
+
+            <path d="M 280 300 L 315 300 L 315 335 L 350 335" fill="none" stroke="#16a34a" stroke-width="2" />
+            <text x="288" y="293" text-anchor="start" font-size="11" font-weight="900" fill="#16a34a">1</text>
+            <text x="320" y="328" text-anchor="start" font-size="11" font-weight="900" fill="#16a34a">0..N</text>
+
+            <path d="M 280 220 L 615 220 L 615 115 L 640 115" fill="none" stroke="#ea580c" stroke-width="2" stroke-dasharray="5,3" />
+            <text x="288" y="213" text-anchor="start" font-size="11" font-weight="900" fill="#ea580c">1</text>
+            <text x="606" y="106" text-anchor="start" font-size="11" font-weight="900" fill="#ea580c">0..N</text>
+
+            <path d="M 590 335 L 622 335 L 622 155 L 640 155" fill="none" stroke="#1f4d74" stroke-width="2" />
+            <text x="595" y="327" text-anchor="start" font-size="11" font-weight="900" fill="#1f4d74">1</text>
+            <text x="608" y="172" text-anchor="start" font-size="11" font-weight="900" fill="#1f4d74">0..N</text>
+
+            <path d="M 758 215 L 758 260" fill="none" stroke="#7c3aed" stroke-width="2.2" />
+            <text x="765" y="232" text-anchor="start" font-size="11" font-weight="900" fill="#7c3aed">1</text>
+            <text x="765" y="254" text-anchor="start" font-size="11" font-weight="900" fill="#7c3aed">1..N</text>
+
+            <!-- جدول SHOP -->
+            <g transform="translate(30, 105)">
+              <rect width="250" height="255" rx="10" fill="#ffffff" stroke="#1f4d74" stroke-width="2" />
+              <rect width="250" height="34" rx="9" fill="#1f4d74" />
+              <text class="rtl-title" x="125" y="22" text-anchor="middle" font-size="12.5" font-weight="900" fill="#ffffff">SHOP — چاپخانه</text>
+              <text x="14" y="55" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#0f172a"><tspan font-weight="900" fill="#ea580c">PK</tspan> id : Integer</text>
+              <text x="14" y="75" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#0f172a"><tspan font-weight="900" fill="#2563eb">UK</tspan> slug : String(80)</text>
+              <text x="14" y="95" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#334155">   name : String(100)</text>
+              <text x="14" y="115" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#334155">   phone : String(20)</text>
+              <text x="14" y="135" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#334155">   address : Text</text>
+              <text x="14" y="155" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#334155">   logo_path, colors</text>
+              <text x="14" y="175" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#0f766e">   subscription_status</text>
+              <text x="14" y="195" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#0f766e">   subscription_expires_at</text>
+              <text x="14" y="215" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#0f766e">   storage_limit_mb : Int</text>
+              <text x="14" y="235" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#0f766e">   is_active : Boolean</text>
+            </g>
+
+            <!-- جدول ADMIN -->
+            <g transform="translate(350, 20)">
+              <rect width="240" height="170" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.8" />
+              <rect width="240" height="32" rx="9" fill="#334155" />
+              <text class="rtl-title" x="120" y="21" text-anchor="middle" font-size="12.5" font-weight="900" fill="#ffffff">ADMIN — مدیران</text>
+              <text x="14" y="53" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#0f172a"><tspan font-weight="900" fill="#ea580c">PK</tspan> id : Integer</text>
+              <text x="14" y="73" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#0f172a"><tspan font-weight="900" fill="#16a34a">FK</tspan> shop_id : Int (NULLable)</text>
+              <text x="14" y="93" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#334155">   role : superadmin|shop</text>
+              <text x="14" y="113" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#0f172a"><tspan font-weight="900" fill="#2563eb">UK</tspan> username : String(50)</text>
+              <text x="14" y="133" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#334155">   full_name : String(100)</text>
+              <text x="14" y="153" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#334155">   password_hash : String</text>
+            </g>
+
+            <!-- جدول CUSTOMER -->
+            <g transform="translate(350, 255)">
+              <rect width="240" height="170" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="1.8" />
+              <rect width="240" height="32" rx="9" fill="#15803d" />
+              <text class="rtl-title" x="120" y="21" text-anchor="middle" font-size="12.5" font-weight="900" fill="#ffffff">CUSTOMER — مشتریان</text>
+              <text x="14" y="53" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#0f172a"><tspan font-weight="900" fill="#ea580c">PK</tspan> id : Integer</text>
+              <text x="14" y="73" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#0f172a"><tspan font-weight="900" fill="#16a34a">FK</tspan> shop_id : Integer</text>
+              <text x="14" y="93" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#334155">   full_name : String(100)</text>
+              <text x="14" y="113" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#334155">   mobile_number : Str(15)</text>
+              <text x="14" y="133" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#334155">   created_at : DateTime</text>
+              <rect x="10" y="143" width="220" height="20" rx="5" fill="#dcfce7" />
+              <text x="120" y="157" text-anchor="middle" font-size="10" font-weight="800" font-family="Consolas, monospace" fill="#166534">UQ(shop_id, mobile_number)</text>
+            </g>
+
+            <!-- جدول ORDER -->
+            <g transform="translate(640, 20)">
+              <rect width="235" height="195" rx="10" fill="#ffffff" stroke="#ea580c" stroke-width="1.8" />
+              <rect width="235" height="32" rx="9" fill="#ea580c" />
+              <text class="rtl-title" x="117" y="21" text-anchor="middle" font-size="12.5" font-weight="900" fill="#ffffff">ORDER — سفارش چاپ</text>
+              <text x="14" y="53" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#0f172a"><tspan font-weight="900" fill="#ea580c">PK</tspan> id : Integer</text>
+              <text x="14" y="73" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#0f172a"><tspan font-weight="900" fill="#16a34a">FK</tspan> shop_id : Integer</text>
+              <text x="14" y="93" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#0f172a"><tspan font-weight="900" fill="#16a34a">FK</tspan> customer_id : Integer</text>
+              <text x="14" y="113" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#0f172a"><tspan font-weight="900" fill="#2563eb">UK</tspan> tracking_code : Str(20)</text>
+              <text x="14" y="133" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#334155">   description : Text</text>
+              <text x="14" y="153" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#334155">   status : pending|printed</text>
+              <text x="14" y="173" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#334155">   created_at : DateTime</text>
+            </g>
+
+            <!-- جدول ORDER_FILE -->
+            <g transform="translate(640, 260)">
+              <rect width="235" height="185" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8" />
+              <rect width="235" height="32" rx="9" fill="#6d28d9" />
+              <text class="rtl-title" x="117" y="21" text-anchor="middle" font-size="12.5" font-weight="900" fill="#ffffff">ORDER_FILE — فایل سفارش</text>
+              <text x="14" y="53" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#0f172a"><tspan font-weight="900" fill="#ea580c">PK</tspan> id : Integer</text>
+              <text x="14" y="73" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#0f172a"><tspan font-weight="900" fill="#16a34a">FK</tspan> order_id : Integer</text>
+              <text x="14" y="93" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#334155">   file_name : String(255)</text>
+              <text x="14" y="113" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#334155">   file_path : String(255)</text>
+              <text x="14" y="133" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#334155">   file_size : String(20)</text>
+              <text x="14" y="153" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#334155">   file_size_bytes : BigInt</text>
+              <text x="14" y="173" text-anchor="start" font-size="11" font-family="Consolas, monospace" fill="#334155">   uploaded_at : DateTime</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- بخش ۶ -->
+      <section>
+        <h2>۶. راهنمای کامل نصب، پیکربندی و اجرا</h2>
+        <p>
+          جهت راه‌اندازی نسخه MVP روی محیط محلی، پس از اطمینان از فعال بودن سرویس <strong>PostgreSQL</strong> و ساخت دیتابیس <code>printbox_db</code>، مراحل زیر را به ترتیب اجرا نمایید:
+        </p>
+
+        <pre><code># ۱. ساخت و فعال‌سازی محیط مجازی پایتون در ریشه مخزن
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+
+# ۲. نصب پکیج‌ها و وابستگی‌ها
+python -m pip install -r src/requirements.txt
+
+# ۳. ایجاد فایل تنظیمات محیطی از روی الگوی نمونه و تنظیم رمز عبور PostgreSQL
+Copy-Item .env.example src/.env
+
+# ۴. آماده‌سازی جداول و ساخت سوپرادمین + دو چاپخانه نمونه و سفارش‌های تستی
+cd src
+python seed.py
+
+# ۵. اجرای سرور اپلیکیشن روی پورت ۵۰۰۰
+python run.py</code></pre>
+
+        <h3>حساب‌های کاربری و آدرس‌های آماده تست (ایجادشده توسط <code>seed.py</code>)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>نقش کاربری</th>
+              <th>مسیر دسترسی در مرورگر</th>
+              <th>نام کاربری</th>
+              <th>رمز عبور</th>
+              <th>قابلیت‌های قابل آزمون</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>لندینگ سامانه</strong></td>
+              <td><code>http://127.0.0.1:5000/</code></td>
+              <td>—</td>
+              <td>—</td>
+              <td>معرفی پلتفرم و ورود سریع به چاپخانه‌های نمونه</td>
+            </tr>
+            <tr>
+              <td><strong>درگاه مشتری ۱ و ۲</strong></td>
+              <td><code>/masal-print</code> و <code>/rasht-print</code></td>
+              <td>—</td>
+              <td>—</td>
+              <td>آپلود فایل، اعتبارسنجی موبایل و دریافت کد رهگیری</td>
+            </tr>
+            <tr>
+              <td><strong>سوپرادمین</strong></td>
+              <td><code>/admin/login</code> ← هدایت به <code>/superadmin</code></td>
+              <td><code>superadmin</code></td>
+              <td><code>admin123</code></td>
+              <td>ساخت چاپخانه جدید، تمدید +۳۰ روز / +۱ سال و مسدودسازی</td>
+            </tr>
+            <tr>
+              <td><strong>مدیر چاپخانه ماسال</strong></td>
+              <td><code>/admin/login</code> ← هدایت به <code>/admin/dashboard</code></td>
+              <td><code>masal_admin</code></td>
+              <td><code>123456</code></td>
+              <td>داشبورد شمسی، دانلود تکی/ZIP، QR Code و خروجی اکسل</td>
+            </tr>
+            <tr>
+              <td><strong>مدیر چاپخانه رشت</strong></td>
+              <td><code>/admin/login</code> ← هدایت به <code>/admin/dashboard</code></td>
+              <td><code>rasht_admin</code></td>
+              <td><code>123456</code></td>
+              <td>بررسی ایزوله‌سازی کامل داده‌ها نسبت به چاپخانه ماسال</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <footer class="footer-note">
+        مستند معماری نرم‌افزار پرینت‌باکس (PrintBox MVP) — تدوین‌شده بر اساس کدهای اجرایی فاز ۲ در پوشه <code>src/</code>
+      </footer>
+    </div>
+  </body>
+</html>
