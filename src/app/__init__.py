@@ -36,6 +36,9 @@ def create_app(config_overrides: dict | None = None):
     if config_overrides:
         app.config.update(config_overrides)
 
+    # خروجی خوانا برای رشته‌های فارسی در JSON و فیلتر tojson
+    app.json.ensure_ascii = False
+
     db.init_app(app)
     login_manager.init_app(app)
     csrf.init_app(app)

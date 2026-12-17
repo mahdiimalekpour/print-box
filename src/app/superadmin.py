@@ -1,10 +1,10 @@
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from werkzeug.security import generate_password_hash
 
 from app import db
-from app.models import Admin, Order, Shop
+from app.models import Admin, Order, Shop, utc_now
 from app.utils import normalize_slug, superadmin_required, to_english_digits, validate_slug
 
 superadmin_bp = Blueprint("superadmin", __name__, url_prefix="/superadmin")
@@ -101,9 +101,9 @@ def create_shop():
         storage_limit_mb = 500
 
     if subscription_status == "expired" or subscription_days == 0:
-        expires_at = datetime.utcnow() - timedelta(minutes=1)
+        expires_at = utc_now() - timedelta(minutes=1)
     else:
-        expires_at = datetime.utcnow() + timedelta(days=subscription_days)
+        expires_at = utc_now() + timedelta(days=subscription_days)
 
     try:
         new_shop = Shop(
@@ -156,7 +156,7 @@ def extend_subscription(shop_id: int):
         days = 30
         period_label = "۳۰ روز"
 
-    now = datetime.utcnow()
+    now = utc_now()
     base_time = (
         shop.subscription_expires_at
         if (shop.subscription_expires_at and shop.subscription_expires_at > now)

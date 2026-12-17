@@ -1,11 +1,16 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from flask_login import UserMixin
 from sqlalchemy import func
 from app import db, login_manager
 
 
+def utc_now() -> datetime:
+    """زمان فعلی UTC بدون tzinfo جهت سازگاری یکسان با ستون‌های TIMESTAMP دیتابیس."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
 def _default_subscription_expiry():
-    return datetime.utcnow() + timedelta(days=30)
+    return utc_now() + timedelta(days=30)
 
 
 class Shop(db.Model):
@@ -25,7 +30,7 @@ class Shop(db.Model):
     subscription_expires_at = db.Column(db.DateTime, nullable=True, default=_default_subscription_expiry)
     storage_limit_mb = db.Column(db.Integer, nullable=False, default=500)
     is_active = db.Column(db.Boolean, nullable=False, default=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=utc_now)
 
     def is_subscription_valid(self) -> bool:
         """بررسی فعال بودن چاپخانه و معتبر بودن تاریخ اشتراک آن."""
@@ -37,13 +42,13 @@ class Shop(db.Model):
             return False
         if self.subscription_expires_at is None:
             return False
-        return self.subscription_expires_at >= datetime.utcnow()
+        return self.subscription_expires_at >= utc_now()
 
     @property
     def days_remaining(self) -> int:
         if not self.subscription_expires_at:
             return 0
-        delta = self.subscription_expires_at - datetime.utcnow()
+        delta = self.subscription_expires_at - utc_now()
         return max(0, delta.days)
 
     def used_storage_bytes(self) -> int:
@@ -68,7 +73,7 @@ class Admin(db.Model, UserMixin):
     full_name = db.Column(db.String(100), nullable=False)
     username = db.Column(db.String(50), unique=True, nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=utc_now)
 
     shop = db.relationship("Shop", backref=db.backref("admins", lazy=True))
 
@@ -91,7 +96,7 @@ class Customer(db.Model):
     shop_id = db.Column(db.Integer, db.ForeignKey("shop.id"), nullable=False, index=True)
     full_name = db.Column(db.String(100), nullable=False)
     mobile_number = db.Column(db.String(15), nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=utc_now)
 
     shop = db.relationship("Shop", backref=db.backref("customers", lazy=True))
 
@@ -106,7 +111,7 @@ class Order(db.Model):
     tracking_code = db.Column(db.String(20), unique=True, nullable=False, index=True)
     description = db.Column(db.Text, nullable=True)
     status = db.Column(db.String(20), default="pending")
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=utc_now)
 
     shop = db.relationship("Shop", backref=db.backref("orders", lazy=True))
     customer = db.relationship("Customer", backref=db.backref("orders", lazy=True))
@@ -122,7 +127,7 @@ class OrderFile(db.Model):
     file_path = db.Column(db.String(255), nullable=False)
     file_size = db.Column(db.String(20), nullable=True)
     file_size_bytes = db.Column(db.BigInteger, nullable=True, default=0)
-    uploaded_at = db.Column(db.DateTime, default=datetime.utcnow)
+    uploaded_at = db.Column(db.DateTime, default=utc_now)
 
     order = db.relationship(
         "Order",

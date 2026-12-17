@@ -7,3 +7,4 @@ psycopg2-binary
 python-dotenv==1.0.1
 jdatetime>=5.0.0
 qrcode[pil]>=7.4.2
+pytest>=8.0.0

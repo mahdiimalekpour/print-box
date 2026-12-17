@@ -1,11 +1,11 @@
 import os
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from sqlalchemy import inspect, text
 from werkzeug.security import generate_password_hash
 
 from app import create_app, db
-from app.models import Admin, Customer, Order, OrderFile, Shop
+from app.models import Admin, Customer, Order, OrderFile, Shop, utc_now
 from app.utils import format_file_size
 
 # یک فایل PDF مینیمال و معتبر برای سفارش‌های تستی (قابل باز کردن و دانلود تکی / ZIP)
@@ -52,7 +52,7 @@ def upgrade_existing_schema_if_needed():
                 conn.execute(
                     text("ALTER TABLE shop ADD COLUMN subscription_expires_at TIMESTAMP")
                 )
-                default_exp = datetime.utcnow() + timedelta(days=30)
+                default_exp = utc_now() + timedelta(days=30)
                 conn.execute(
                     text(
                         "UPDATE shop SET subscription_expires_at = :exp WHERE subscription_expires_at IS NULL"
@@ -78,7 +78,7 @@ def upgrade_existing_schema_if_needed():
                     text(
                         "UPDATE shop SET created_at = :now WHERE created_at IS NULL"
                     ),
-                    {"now": datetime.utcnow()},
+                    {"now": utc_now()},
                 )
 
     if "admin" in existing_tables:
@@ -148,7 +148,7 @@ def _ensure_shop(
             primary_color=primary_color,
             secondary_color=secondary_color,
             subscription_status="active",
-            subscription_expires_at=datetime.utcnow() + timedelta(days=days_valid),
+            subscription_expires_at=utc_now() + timedelta(days=days_valid),
             storage_limit_mb=500,
             is_active=True,
         )
@@ -215,7 +215,7 @@ def _ensure_sample_order(
         tracking_code=tracking_code,
         description=description,
         status=status,
-        created_at=datetime.utcnow() - timedelta(days=days_ago),
+        created_at=utc_now() - timedelta(days=days_ago),
     )
     db.session.add(order)
     db.session.flush()
