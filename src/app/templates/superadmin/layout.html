@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
+    <title>{% block title %}پنل سوپرادمین | پرینت‌باکس{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --primary: #1f4d74;
+        --accent: #ff6b00;
+        --success: #16a34a;
+        --danger: #dc2626;
+        --bg: #f3f4f6;
+        --surface: #ffffff;
+        --text: #111827;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --sidebar-w: 260px;
+        --header-h: 68px;
+        --radius: 18px;
+        --shadow: 0 4px 20px rgba(15, 23, 42, 0.045);
+      }
+
+      body {
+        font-family: "Vazirmatn", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        direction: rtl;
+        font-size: 13px;
+        display: flex;
+      }
+
+      .app {
+        display: flex;
+        width: 100%;
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        width: var(--sidebar-w);
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        background: #0f172a;
+        color: #f8fafc;
+        padding: 0 0 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        z-index: 100;
+      }
+
+      .sidebar-logo {
+        height: var(--header-h);
+        padding: 0 24px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .logo-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        background: linear-gradient(135deg, #ff6b00, #fb923c);
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-size: 17px;
+        font-weight: 900;
+      }
+
+      .logo-text strong {
+        display: block;
+        font-size: 17px;
+        font-weight: 900;
+        color: #fff;
+      }
+
+      .logo-text small {
+        font-size: 11px;
+        color: #94a3b8;
+      }
+
+      .menu {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 0 16px;
+      }
+
+      .menu-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 44px;
+        border-radius: 12px;
+        padding: 0 16px;
+        color: #cbd5e1;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: 0.18s;
+      }
+
+      .menu-item:hover {
+        background: rgba(255, 255, 255, 0.07);
+        color: #fff;
+      }
+
+      .menu-item.active {
+        background: rgba(255, 107, 0, 0.16);
+        color: #fb923c;
+        border-right: 4px solid #ff6b00;
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+      }
+
+      .sidebar-bottom {
+        padding: 14px 16px 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .user-card {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .user-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #ff6b00;
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+      }
+
+      .user-card strong {
+        display: block;
+        font-size: 12px;
+        color: #fff;
+      }
+
+      .user-card span {
+        font-size: 11px;
+        color: #94a3b8;
+      }
+
+      .logout-btn {
+        width: 100%;
+        border: none;
+        background: rgba(239, 68, 68, 0.16);
+        color: #fca5a5;
+        border-radius: 12px;
+        padding: 10px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .logout-btn:hover {
+        background: rgba(239, 68, 68, 0.28);
+      }
+
+      .main {
+        flex: 1;
+        margin-right: var(--sidebar-w);
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+
+      .topbar {
+        height: var(--header-h);
+        background: #fff;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 32px;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+      }
+
+      .topbar h1 {
+        font-size: 18px;
+        font-weight: 900;
+        color: var(--text);
+      }
+
+      .badge-sa {
+        background: #fff7ed;
+        color: #ea580c;
+        border: 1px solid #fed7aa;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 900;
+      }
+
+      .content-wrap {
+        padding: 24px 32px;
+        flex: 1;
+      }
+
+      .flash-message {
+        padding: 12px 16px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 14px;
+      }
+
+      .flash-success { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+      .flash-danger { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+      .flash-warning { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+
+      @media (max-width: 900px) {
+        .sidebar { display: none; }
+        .main { margin-right: 0; }
+        .content-wrap { padding: 16px; }
+        .topbar { padding: 0 16px; }
+      }
+
+      {% block extra_css %}{% endblock %}
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div>
+          <div class="sidebar-logo">
+            <div class="logo-icon">پ</div>
+            <div class="logo-text">
+              <strong>پرینت‌باکس</strong>
+              <small>پنل مدیریت کل (SaaS)</small>
+            </div>
+          </div>
+
+          <nav class="menu">
+            <a href="{{ url_for('superadmin.dashboard') }}" class="menu-item active">
+              <span>مدیریت چاپخانه‌ها و اشتراک‌ها</span>
+            </a>
+            <a href="{{ url_for('main.landing') }}" target="_blank" class="menu-item">
+              <span>مشاهده صفحه لندینگ ↗</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="sidebar-bottom">
+          <div class="user-card">
+            <div class="user-avatar">س</div>
+            <div>
+              <strong>{{ current_user.full_name }}</strong>
+              <span>نقش: سوپرادمین</span>
+            </div>
+          </div>
+
+          <form method="POST" action="{{ url_for('main.admin_logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit" class="logout-btn">خروج از حساب</button>
+          </form>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <h1>{% block header_title %}مدیریت چاپخانه‌ها و اشتراک‌ها{% endblock %}</h1>
+          <span class="badge-sa">Super Admin</span>
+        </header>
+
+        <div class="content-wrap">
+          {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+            <div class="flash-message flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+          {% endwith %}
+
+          {% block content %}{% endblock %}
+        </div>
+      </main>
+    </div>
+
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

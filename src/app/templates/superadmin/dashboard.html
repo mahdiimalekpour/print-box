@@ -1,0 +1,531 @@
+{% extends "superadmin/layout.html" %}
+{% block title %}مدیریت چاپخانه‌ها | سوپرادمین پرینت‌باکس{% endblock %}
+{% block extra_css %}
+<style>
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+
+  .kpi-card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .kpi-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .kpi-val {
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--text);
+  }
+
+  .kpi-val.green { color: #16a34a; }
+  .kpi-val.red { color: #dc2626; }
+  .kpi-val.blue { color: #1f4d74; }
+
+  .section-card {
+    background: #fff;
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+
+  .section-head {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .section-head h2 {
+    font-size: 17px;
+    font-weight: 900;
+  }
+
+  .btn-toggle-create {
+    background: #ff6b00;
+    color: #fff;
+    border: none;
+    height: 40px;
+    padding: 0 18px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .btn-toggle-create:hover {
+    background: #e55e00;
+  }
+
+  .create-form-wrap {
+    padding: 24px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    display: none;
+  }
+
+  .create-form-wrap.open {
+    display: block;
+  }
+
+  .form-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field.span-2 {
+    grid-column: span 2;
+  }
+
+  .field.span-3 {
+    grid-column: 1 / -1;
+  }
+
+  .field label {
+    font-size: 12px;
+    font-weight: 800;
+    color: #334155;
+  }
+
+  .field input,
+  .field select {
+    height: 42px;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 11px;
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+  }
+
+  .field input:focus,
+  .field select:focus {
+    border-color: #1f4d74;
+  }
+
+  .divider-title {
+    font-size: 13px;
+    font-weight: 900;
+    color: #1f4d74;
+    margin: 10px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed #cbd5e1;
+  }
+
+  .btn-submit-shop {
+    background: #1f4d74;
+    color: #fff;
+    border: none;
+    height: 44px;
+    padding: 0 28px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .search-bar {
+    display: flex;
+    gap: 8px;
+  }
+
+  .search-bar input {
+    height: 38px;
+    min-width: 240px;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+  }
+
+  .search-bar button {
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: none;
+    background: #1f4d74;
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th {
+    background: #f9fafb;
+    padding: 14px 18px;
+    text-align: right;
+    font-size: 12px;
+    font-weight: 900;
+    color: #64748b;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 14px 18px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  .slug-link {
+    direction: ltr;
+    display: inline-block;
+    font-family: monospace;
+    background: #edf4fb;
+    color: #1f4d74;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .slug-link:hover {
+    background: #dbeafe;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 900;
+  }
+
+  .badge-valid {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .badge-trial {
+    background: #e0f2fe;
+    color: #075985;
+  }
+
+  .badge-expired {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  .ops-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ops-row form {
+    margin: 0;
+  }
+
+  .btn-op {
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: none;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .btn-ext-30 {
+    background: #ecfdf5;
+    color: #059669;
+    border: 1px solid #a7f3d0;
+  }
+
+  .btn-ext-30:hover {
+    background: #059669;
+    color: #fff;
+  }
+
+  .btn-ext-1y {
+    background: #eff6ff;
+    color: #2563eb;
+    border: 1px solid #bfdbfe;
+  }
+
+  .btn-ext-1y:hover {
+    background: #2563eb;
+    color: #fff;
+  }
+
+  .btn-block {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+  }
+
+  .btn-block:hover {
+    background: #dc2626;
+    color: #fff;
+  }
+
+  .btn-unblock {
+    background: #f0fdf4;
+    color: #16a34a;
+    border: 1px solid #bbf7d0;
+  }
+
+  .btn-unblock:hover {
+    background: #16a34a;
+    color: #fff;
+  }
+
+  @media (max-width: 1000px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .form-grid-3 { grid-template-columns: 1fr; }
+    .field.span-2 { grid-column: span 1; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">کل چاپخانه‌های ثبت‌شده</div>
+    <div class="kpi-val blue">{{ total_shops }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">اشتراک‌های معتبر و فعال</div>
+    <div class="kpi-val green">{{ valid_shops }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">منقضی یا مسدودشده</div>
+    <div class="kpi-val red">{{ expired_or_blocked_shops }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">کل سفارش‌های پلتفرم</div>
+    <div class="kpi-val">{{ total_orders }}</div>
+  </div>
+</div>
+
+<div class="section-card">
+  <div class="section-head">
+    <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
+      <h2>لیست چاپخانه‌ها و اشتراک‌ها</h2>
+      <form class="search-bar" method="GET" action="{{ url_for('superadmin.dashboard') }}">
+        <input type="text" name="search" value="{{ search }}" placeholder="جستجوی نام، slug یا تلفن..." />
+        <button type="submit">جستجو</button>
+      </form>
+    </div>
+
+    <button
+      type="button"
+      class="btn-toggle-create"
+      onclick="document.getElementById('createShopBox').classList.toggle('open')"
+    >
+      + ثبت چاپخانه جدید
+    </button>
+  </div>
+
+  <!-- فرم ساخت چاپخانه و اکانت ادمین -->
+  <div id="createShopBox" class="create-form-wrap">
+    <form method="POST" action="{{ url_for('superadmin.create_shop') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+      <div class="divider-title">۱. مشخصات چاپخانه و اشتراک</div>
+      <div class="form-grid-3">
+        <div class="field">
+          <label>نام چاپخانه *</label>
+          <input type="text" name="name" required placeholder="مثلاً: چاپخانه دیجیتال لاهیجان" />
+        </div>
+        <div class="field">
+          <label>نامک / آدرس اختصاصی (Slug) *</label>
+          <input type="text" name="slug" dir="ltr" required placeholder="lahijan-print" />
+        </div>
+        <div class="field">
+          <label>شماره تماس چاپخانه *</label>
+          <input type="text" name="phone" dir="ltr" required placeholder="01342223344" />
+        </div>
+        <div class="field span-2">
+          <label>آدرس کامل چاپخانه *</label>
+          <input type="text" name="address" required placeholder="گیلان، لاهیجان، خیابان شهدا..." />
+        </div>
+        <div class="field">
+          <label>سقف فضا (مگابایت)</label>
+          <input type="number" name="storage_limit_mb" dir="ltr" value="500" min="50" />
+        </div>
+        <div class="field">
+          <label>نوع اشتراک اولیه</label>
+          <select name="subscription_status">
+            <option value="active">فعال (Active)</option>
+            <option value="trial">آزمایشی (Trial)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>مدت اعتبار اشتراک (روز)</label>
+          <input type="number" name="subscription_days" dir="ltr" value="30" min="1" />
+        </div>
+      </div>
+
+      <div class="divider-title">۲. حساب کاربری مدیر چاپخانه</div>
+      <div class="form-grid-3">
+        <div class="field">
+          <label>نام و نام‌خانوادگی مدیر *</label>
+          <input type="text" name="admin_full_name" required placeholder="مثلاً: علی رضایی" />
+        </div>
+        <div class="field">
+          <label>نام کاربری ورود (Username) *</label>
+          <input type="text" name="admin_username" dir="ltr" required placeholder="lahijan_admin" />
+        </div>
+        <div class="field">
+          <label>رمز عبور اولیه (حداقل ۶ کاراکتر) *</label>
+          <input type="password" name="admin_password" dir="ltr" required minlength="6" placeholder="••••••" />
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit-shop">ایجاد چاپخانه و حساب مدیر</button>
+    </form>
+  </div>
+
+  <!-- جدول لیست چاپخانه‌ها -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>نام چاپخانه</th>
+          <th>آدرس اختصاصی</th>
+          <th>مدیر(ان) پنل</th>
+          <th>وضعیت سرویس</th>
+          <th>تاریخ انقضا (شمسی)</th>
+          <th>کل سفارش‌ها</th>
+          <th>فضای مصرفی</th>
+          <th>عملیات اشتراک و دسترسی</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for shop in shops %}
+        <tr>
+          <td>
+            <strong>{{ shop.name }}</strong>
+            <div style="font-size: 11px; color: #94a3b8" dir="ltr">{{ shop.phone }}</div>
+          </td>
+
+          <td>
+            <a
+              href="{{ url_for('main.shop_upload', shop_slug=shop.slug) }}"
+              target="_blank"
+              class="slug-link"
+            >
+              /{{ shop.slug }}
+            </a>
+          </td>
+
+          <td>
+            {% if shop.admins %}
+              {% for adm in shop.admins %}
+              <div>
+                <strong>{{ adm.full_name }}</strong>
+                <span style="font-family: monospace; font-size: 11px; color: #64748b" dir="ltr">({{ adm.username }})</span>
+              </div>
+              {% endfor %}
+            {% else %}
+              <span style="color: #94a3b8">-</span>
+            {% endif %}
+          </td>
+
+          <td>
+            {% if not shop.is_active %}
+              <span class="badge badge-expired">مسدود توسط سوپرادمین</span>
+            {% elif not shop.is_subscription_valid() %}
+              <span class="badge badge-expired">اشتراک منقضی‌شده</span>
+            {% elif shop.subscription_status == 'trial' %}
+              <span class="badge badge-trial">آزمایشی ({{ shop.days_remaining }} روز)</span>
+            {% else %}
+              <span class="badge badge-valid">فعال ({{ shop.days_remaining }} روز)</span>
+            {% endif %}
+          </td>
+
+          <td>{{ shop.subscription_expires_at | to_jalali("%Y/%m/%d") }}</td>
+
+          <td><strong>{{ shop.orders | length }}</strong> سفارش</td>
+
+          <td>{{ shop.used_storage_mb() }} / {{ shop.storage_limit_mb }} MB</td>
+
+          <td>
+            <div class="ops-row">
+              <form method="POST" action="{{ url_for('superadmin.extend_subscription', shop_id=shop.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <input type="hidden" name="period" value="30d" />
+                <button type="submit" class="btn-op btn-ext-30" title="افزودن ۳۰ روز به اشتراک">
+                  +۳۰ روز
+                </button>
+              </form>
+
+              <form method="POST" action="{{ url_for('superadmin.extend_subscription', shop_id=shop.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <input type="hidden" name="period" value="1y" />
+                <button type="submit" class="btn-op btn-ext-1y" title="افزودن ۱ سال به اشتراک">
+                  +۱ سال
+                </button>
+              </form>
+
+              <form method="POST" action="{{ url_for('superadmin.toggle_shop_active', shop_id=shop.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                {% if shop.is_active %}
+                <button type="submit" class="btn-op btn-block">غیرفعال کردن</button>
+                {% else %}
+                <button type="submit" class="btn-op btn-unblock">فعال کردن</button>
+                {% endif %}
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" style="text-align: center; padding: 36px; color: #94a3b8">
+            هیچ چاپخانه‌ای یافت نشد. از دکمه «+ ثبت چاپخانه جدید» بالا استفاده کنید.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
