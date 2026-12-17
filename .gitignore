@@ -1,1 +1,73 @@
-/Design to Code Conversion.zip
+# ==========================================
+# Python & Flask
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+.eggs/
+wheels/
+instance/
+.webassets-cache
+
+# ==========================================
+# Virtual Environments
+# ==========================================
+venv/
+.venv/
+env/
+ENV/
+
+# ==========================================
+# Environment Variables & Secrets
+# ==========================================
+.env
+.env.*
+!.env.example
+
+# ==========================================
+# User Uploaded Files (Orders & Shop Logos)
+# ==========================================
+src/app/static/uploads/*
+!src/app/static/uploads/.gitkeep
+!src/app/static/uploads/orders/
+src/app/static/uploads/orders/*
+!src/app/static/uploads/orders/.gitkeep
+
+static/uploads/*
+!static/uploads/.gitkeep
+!static/uploads/orders/
+static/uploads/orders/*
+!static/uploads/orders/.gitkeep
+
+# ==========================================
+# Testing & Coverage
+# ==========================================
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# ==========================================
+# Local Backup Archives (may contain .env / uploads)
+# ==========================================
+demo/*.zip
+printbox_project.zip
+
+# ==========================================
+# IDEs & OS Files
+# ==========================================
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+Desktop.ini
