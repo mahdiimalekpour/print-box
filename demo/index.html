@@ -1,0 +1,1858 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>پرینت‌باکس (PrintBox) | نسخه دموی آنلاین تعاملی</title>
+    <link
+      href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ["Vazirmatn", "sans-serif"] },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Vazirmatn", Tahoma, sans-serif;
+      }
+      .pb-demo-bar {
+        background: linear-gradient(90deg, #0f172a, #1e293b);
+        color: #f8fafc;
+        border-bottom: 2px solid #ff6b00;
+      }
+      .pb-tab-active {
+        background: #ff6b00 !important;
+        color: #ffffff !important;
+      }
+      .pb-sidebar-active {
+        background: #edf4fb;
+        color: #2f5f96;
+        border-right: 4px solid #2f5f96;
+        font-weight: 800;
+      }
+      .sa-sidebar-active {
+        background: rgba(255, 107, 0, 0.18);
+        color: #fb923c;
+        border-right: 4px solid #ff6b00;
+        font-weight: 800;
+      }
+    </style>
+  </head>
+  <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
+    <!-- نوار راهبری دموی آنلاین (برای جابه‌جایی سریع میان نقش‌ها) -->
+    <div class="pb-demo-bar sticky top-0 z-50 px-4 py-2.5 shadow-md">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="bg-orange-500/20 text-orange-300 border border-orange-400/40 text-[11px] font-extrabold px-2.5 py-1 rounded-full">
+            Live Interactive Demo
+          </span>
+          <span class="text-xs sm:text-sm font-bold text-slate-200">
+            دموی تعاملی پرینت‌باکس (ذخیره آنی در مرورگر)
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5" id="demoNavTabs">
+          <button
+            type="button"
+            onclick="setView('landing')"
+            data-view="landing"
+            class="nav-pill text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition"
+          >
+            🏠 معرفی سامانه
+          </button>
+          <button
+            type="button"
+            onclick="setView('customer')"
+            data-view="customer"
+            class="nav-pill text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition"
+          >
+            📱 درگاه مشتری
+          </button>
+          <button
+            type="button"
+            onclick="setView('admin')"
+            data-view="admin"
+            class="nav-pill text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition"
+          >
+            🏪 پنل چاپخانه
+          </button>
+          <button
+            type="button"
+            onclick="setView('superadmin')"
+            data-view="superadmin"
+            class="nav-pill text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition"
+          >
+            👑 سوپرادمین SaaS
+          </button>
+          <button
+            type="button"
+            onclick="resetDemoData()"
+            class="text-xs font-bold px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/30 transition mr-1"
+            title="بازگردانی داده‌های اولیه نمونه"
+          >
+            🔄 بازنشانی داده‌های نمونه
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- کانتینر اصلی رندر نماها -->
+    <div id="appRoot" class="flex-grow flex flex-col"></div>
+
+    <!-- مودال جزئیات سفارش -->
+    <div
+      id="orderModal"
+      class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4"
+      onclick="closeOrderModal()"
+    >
+      <div
+        class="bg-white w-full max-w-xl rounded-3xl shadow-2xl overflow-hidden max-h-[88vh] flex flex-col"
+        onclick="event.stopPropagation()"
+      >
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="font-black text-base text-[#1f4d74]">
+            جزئیات سفارش
+            <span id="modalTracking" class="text-[#ff6b00] font-mono mr-2" dir="ltr"></span>
+          </h3>
+          <button
+            type="button"
+            onclick="closeOrderModal()"
+            class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-red-100 hover:text-red-600 font-bold text-slate-500"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="p-6 overflow-y-auto space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl text-xs">
+            <div>
+              <span class="text-slate-400 block mb-1">نام مشتری:</span>
+              <strong id="modalName" class="text-slate-800 text-sm"></strong>
+            </div>
+            <div>
+              <span class="text-slate-400 block mb-1">شماره تماس:</span>
+              <strong id="modalPhone" dir="ltr" class="text-slate-800 text-sm font-mono"></strong>
+            </div>
+            <div class="sm:col-span-2">
+              <span class="text-slate-400 block mb-1">تاریخ ثبت (شمسی):</span>
+              <strong id="modalDate" dir="ltr" class="text-slate-800"></strong>
+            </div>
+            <div class="sm:col-span-2 bg-white border border-slate-200 rounded-xl p-3">
+              <span class="text-[#1f4d74] font-black block mb-1">توضیحات چاپ مشتری:</span>
+              <p id="modalDesc" class="text-slate-600 leading-relaxed whitespace-pre-wrap"></p>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="font-black text-sm text-[#1f4d74]">فایل‌های پیوست سفارش</h4>
+              <button
+                type="button"
+                id="modalZipBtn"
+                class="bg-[#1f4d74] hover:bg-[#163754] text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition"
+              >
+                ⬇ دانلود همه فایل‌ها (ZIP)
+              </button>
+            </div>
+            <div id="modalFilesList" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- نوتیفیکیشن (Toast) -->
+    <div
+      id="toastBox"
+      class="fixed bottom-5 left-5 bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-xl hidden z-50"
+    ></div>
+
+    <script>
+      // =========================================================================
+      // داده‌های اولیه و مدیریت وضعیت در localStorage
+      // =========================================================================
+      const STORAGE_KEY = "printbox_interactive_demo_v1";
+      const JALALI_MONTHS = [
+        "فروردین",
+        "اردیبهشت",
+        "خرداد",
+        "تیر",
+        "مرداد",
+        "شهریور",
+        "مهر",
+        "آبان",
+        "آذر",
+        "دی",
+        "بهمن",
+        "اسفند",
+      ];
+
+      function buildInitialState() {
+        return {
+          currentView: "landing",
+          activeAdminTab: "dashboard",
+          activeShopSlug: "masal-print",
+          adminShopId: 1,
+          orderFilterStatus: "all",
+          orderSearch: "",
+          userSearch: "",
+          superSearch: "",
+          showCreateShopForm: false,
+          customerSuccessCode: "",
+          customerError: "",
+          pendingUploadFiles: [],
+          shops: [
+            {
+              id: 1,
+              name: "چاپخانه دیجیتال ماسال",
+              slug: "masal-print",
+              phone: "01343661122",
+              address: "گیلان، ماسال، میدان شهدا، جنب پاساژ مرکزی",
+              primaryColor: "#ff6b00",
+              secondaryColor: "#1f4d74",
+              adminName: "مهدی ملک‌پور (مدیر ماسال)",
+              adminUsername: "masal_admin",
+              subscriptionStatus: "active",
+              daysRemaining: 45,
+              expiresAtJalali: "1405/11/12",
+              storageLimitMb: 500,
+              usedStorageMb: 0.42,
+              isActive: true,
+            },
+            {
+              id: 2,
+              name: "مجتمع چاپ و کپی رشت",
+              slug: "rasht-print",
+              phone: "01333224455",
+              address: "گیلان، رشت، خیابان منظریه، روبه‌روی دانشکده فنی",
+              primaryColor: "#2563eb",
+              secondaryColor: "#0f172a",
+              adminName: "سارا محمدی (مدیر رشت)",
+              adminUsername: "rasht_admin",
+              subscriptionStatus: "active",
+              daysRemaining: 60,
+              expiresAtJalali: "1405/11/27",
+              storageLimitMb: 500,
+              usedStorageMb: 0.35,
+              isActive: true,
+            },
+          ],
+          customers: [
+            {
+              id: 1,
+              shopId: 1,
+              fullName: "رضا حسینی",
+              mobile: "09111234567",
+              createdJalali: "1405/09/10",
+            },
+            {
+              id: 2,
+              shopId: 1,
+              fullName: "مینا نادری",
+              mobile: "09123456789",
+              createdJalali: "1405/09/18",
+            },
+            {
+              id: 3,
+              shopId: 2,
+              fullName: "رضا حسینی",
+              mobile: "09111234567",
+              createdJalali: "1405/09/12",
+            },
+            {
+              id: 4,
+              shopId: 2,
+              fullName: "امیر کاظمی",
+              mobile: "09351112233",
+              createdJalali: "1405/09/20",
+            },
+          ],
+          orders: [
+            {
+              id: 101,
+              shopId: 1,
+              customerId: 1,
+              trackingCode: "MSL10001",
+              description: "۲ سری جزوه ریاضی مهندسی، پشت و رو، سیاه‌وسفید، سیمی شود.",
+              status: "pending",
+              createdJalali: "1405/09/26 - 18:15",
+              monthIndex: 8,
+              files: [
+                { name: "jozveh-riazi-1.pdf", size: "245 KB" },
+                { name: "tamrin-fasl-2.pdf", size: "110 KB" },
+              ],
+            },
+            {
+              id: 102,
+              shopId: 1,
+              customerId: 2,
+              trackingCode: "MSL10002",
+              description: "چاپ رنگی A4 روی کاغذ گلاسه ۱۳۵ گرم — ۱ نسخه.",
+              status: "printed",
+              createdJalali: "1405/09/22 - 11:40",
+              monthIndex: 8,
+              files: [{ name: "poster-conference.pdf", size: "184 KB" }],
+            },
+            {
+              id: 103,
+              shopId: 2,
+              customerId: 3,
+              trackingCode: "RSH20001",
+              description: "پرینت پایان‌نامه یک‌رو سیاه‌وسفید، بدون صحافی.",
+              status: "pending",
+              createdJalali: "1405/09/25 - 15:10",
+              monthIndex: 8,
+              files: [
+                { name: "thesis-final-draft.pdf", size: "312 KB" },
+                { name: "abstract-fa.pdf", size: "64 KB" },
+              ],
+            },
+            {
+              id: 104,
+              shopId: 2,
+              customerId: 4,
+              trackingCode: "RSH20002",
+              description: "۳ نسخه فرم قرارداد در سایز A4.",
+              status: "printed",
+              createdJalali: "1405/09/19 - 09:30",
+              monthIndex: 8,
+              files: [{ name: "contract-template.pdf", size: "95 KB" }],
+            },
+          ],
+        };
+      }
+
+      let state = loadState();
+      let dashboardChart = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (_e) {}
+        return buildInitialState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_e) {}
+      }
+
+      function resetDemoData() {
+        state = buildInitialState();
+        saveState();
+        showToast("داده‌های نمونه دمو با موفقیت بازنشانی شدند.");
+        render();
+      }
+
+      function showToast(msg) {
+        const box = document.getElementById("toastBox");
+        box.textContent = msg;
+        box.classList.remove("hidden");
+        clearTimeout(window.__pbToastTimer);
+        window.__pbToastTimer = setTimeout(() => box.classList.add("hidden"), 2800);
+      }
+
+      function escHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function toEnglishDigits(str) {
+        const p = "۰۱۲۳۴۵۶۷۸۹";
+        const a = "٠١٢٣٤٥٦٧٨٩";
+        return String(str || "")
+          .split("")
+          .map((ch) => {
+            const pi = p.indexOf(ch);
+            if (pi !== -1) return String(pi);
+            const ai = a.indexOf(ch);
+            if (ai !== -1) return String(ai);
+            return ch;
+          })
+          .join("");
+      }
+
+      function isShopValid(shop) {
+        return Boolean(shop && shop.isActive && shop.subscriptionStatus !== "expired" && shop.daysRemaining > 0);
+      }
+
+      function getShopBySlug(slug) {
+        return state.shops.find((s) => s.slug === slug) || state.shops[0];
+      }
+
+      function getShopById(id) {
+        return state.shops.find((s) => s.id === id) || state.shops[0];
+      }
+
+      function setView(viewName, extra = {}) {
+        state.currentView = viewName;
+        if (extra.slug) state.activeShopSlug = extra.slug;
+        if (extra.adminShopId) state.adminShopId = extra.adminShopId;
+        if (extra.adminTab) state.activeAdminTab = extra.adminTab;
+        if (viewName !== "customer") {
+          state.customerSuccessCode = "";
+          state.customerError = "";
+        }
+        saveState();
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // =========================================================================
+      // تولید فایل نمونه PDF، فایل ZIP در مرورگر و CSV با BOM
+      // =========================================================================
+      function getSamplePdfBytes(title) {
+        const safe = String(title || "PrintBox").replace(/[^\x20-\x7E]/g, "_");
+        const content =
+          "%PDF-1.4\n" +
+          "1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n" +
+          "2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n" +
+          "3 0 obj<</Type/Page/MediaBox[0 0 595 842]/Parent 2 0 R/Resources<<>>>>endobj\n" +
+          `% ${safe}\n` +
+          "xref\n0 4\n0000000000 65535 f \n0000000009 00000 n \n0000000052 00000 n \n0000000101 00000 n \n" +
+          "trailer<</Size 4/Root 1 0 R>>\nstartxref\n178\n%%EOF\n";
+        return new TextEncoder().encode(content);
+      }
+
+      function triggerBlobDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function crc32(bytes) {
+        let crc = 0xffffffff;
+        for (let i = 0; i < bytes.length; i++) {
+          crc ^= bytes[i];
+          for (let j = 0; j < 8; j++) {
+            crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+          }
+        }
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+
+      function buildStoreZip(entries) {
+        const encoder = new TextEncoder();
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        entries.forEach((entry) => {
+          const nameBytes = encoder.encode(entry.name);
+          const dataBytes = entry.data;
+          const c = crc32(dataBytes);
+
+          const lh = new Uint8Array(30 + nameBytes.length);
+          const lv = new DataView(lh.buffer);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(6, 0x0800, true);
+          lv.setUint16(8, 0, true);
+          lv.setUint16(10, 0, true);
+          lv.setUint16(12, 0, true);
+          lv.setUint32(14, c, true);
+          lv.setUint32(18, dataBytes.length, true);
+          lv.setUint32(22, dataBytes.length, true);
+          lv.setUint16(26, nameBytes.length, true);
+          lv.setUint16(28, 0, true);
+          lh.set(nameBytes, 30);
+
+          localParts.push(lh, dataBytes);
+
+          const ch = new Uint8Array(46 + nameBytes.length);
+          const cv = new DataView(ch.buffer);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true);
+          cv.setUint16(10, 0, true);
+          cv.setUint16(12, 0, true);
+          cv.setUint16(14, 0, true);
+          cv.setUint32(16, c, true);
+          cv.setUint32(20, dataBytes.length, true);
+          cv.setUint32(24, dataBytes.length, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint16(30, 0, true);
+          cv.setUint16(32, 0, true);
+          cv.setUint16(34, 0, true);
+          cv.setUint16(36, 0, true);
+          cv.setUint32(38, 0, true);
+          cv.setUint32(42, offset, true);
+          ch.set(nameBytes, 46);
+
+          centralParts.push(ch);
+          offset += lh.length + dataBytes.length;
+        });
+
+        let centralSize = centralParts.reduce((sum, p) => sum + p.length, 0);
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(4, 0, true);
+        ev.setUint16(6, 0, true);
+        ev.setUint16(8, entries.length, true);
+        ev.setUint16(10, entries.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, offset, true);
+        ev.setUint16(20, 0, true);
+
+        return new Blob([...localParts, ...centralParts, eocd], { type: "application/zip" });
+      }
+
+      function downloadSingleDemoFile(fileName) {
+        const blob = new Blob([getSamplePdfBytes(fileName)], { type: "application/pdf" });
+        triggerBlobDownload(blob, fileName);
+        showToast(`فایل «${fileName}» دانلود شد.`);
+      }
+
+      function downloadOrderZipDemo(orderId) {
+        const order = state.orders.find((o) => o.id === orderId);
+        if (!order || !order.files.length) return;
+        const entries = order.files.map((f) => ({
+          name: f.name,
+          data: getSamplePdfBytes(f.name),
+        }));
+        const zipBlob = buildStoreZip(entries);
+        triggerBlobDownload(zipBlob, `PrintBox-${order.trackingCode}.zip`);
+        showToast(`آرشیو ZIP سفارش ${order.trackingCode} دانلود شد.`);
+      }
+
+      function exportCustomersCsvDemo(shopId) {
+        const shop = getShopById(shopId);
+        const customers = state.customers.filter((c) => c.shopId === shopId);
+        const rows = [
+          ["نام مشتری", "شماره موبایل", "تاریخ عضویت (شمسی)", "تعداد سفارشات", "تاریخ آخرین سفارش (شمسی)"],
+        ];
+        customers.forEach((c) => {
+          const cOrders = state.orders.filter((o) => o.customerId === c.id);
+          const lastOrder = cOrders[0];
+          rows.push([
+            c.fullName,
+            c.mobile,
+            c.createdJalali,
+            String(cOrders.length),
+            lastOrder ? lastOrder.createdJalali : "-",
+          ]);
+        });
+        const csvStr = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+        const bom = new Uint8Array([0xef, 0xbb, 0xbf]);
+        const blob = new Blob([bom, new TextEncoder().encode(csvStr)], {
+          type: "text/csv;charset=utf-8-sig",
+        });
+        triggerBlobDownload(blob, `customers-${shop.slug}.csv`);
+        showToast("فایل اکسل (CSV با پشتیبانی کامل فارسی) دانلود شد.");
+      }
+
+      // =========================================================================
+      // رندر نمای ۱: صفحه معرفی (Landing)
+      // =========================================================================
+      function renderLandingView() {
+        const shopCards = state.shops
+          .map((shop) => {
+            const valid = isShopValid(shop);
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-3 mb-3">
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="w-11 h-11 rounded-xl flex items-center justify-center text-white font-black text-base shrink-0"
+                        style="background: ${escHtml(shop.primaryColor)}"
+                      >${escHtml(shop.name[0])}</div>
+                      <div>
+                        <h3 class="font-extrabold text-slate-900 text-sm">${escHtml(shop.name)}</h3>
+                        <span class="text-[11px] text-slate-400 font-mono" dir="ltr">/${escHtml(shop.slug)}</span>
+                      </div>
+                    </div>
+                    ${
+                      valid
+                        ? '<span class="bg-emerald-50 text-emerald-700 text-[11px] font-bold px-2.5 py-1 rounded-full">فعال</span>'
+                        : '<span class="bg-red-50 text-red-600 text-[11px] font-bold px-2.5 py-1 rounded-full">غیرفعال</span>'
+                    }
+                  </div>
+                  <p class="text-xs text-slate-500 mb-4 leading-relaxed">${escHtml(shop.address)}</p>
+                </div>
+                <div class="flex gap-2">
+                  <button
+                    type="button"
+                    onclick="setView('customer', { slug: '${escHtml(shop.slug)}' })"
+                    class="flex-1 py-2.5 rounded-xl text-xs font-extrabold transition ${
+                      valid
+                        ? "bg-slate-900 hover:bg-slate-800 text-white"
+                        : "bg-slate-100 hover:bg-slate-200 text-slate-500"
+                    }"
+                  >
+                    صفحه مشتری (/${escHtml(shop.slug)})
+                  </button>
+                  <button
+                    type="button"
+                    onclick="setView('admin', { adminShopId: ${shop.id}, adminTab: 'dashboard' })"
+                    class="px-3 py-2.5 rounded-xl text-xs font-extrabold bg-blue-50 hover:bg-blue-100 text-[#1f4d74] transition"
+                    title="ورود به پنل مدیریت این چاپخانه"
+                  >
+                    پنل مدیر
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        return `
+          <div class="bg-slate-50 flex-grow">
+            <section class="max-w-6xl mx-auto px-5 pt-12 pb-10 text-center">
+              <span class="inline-flex items-center gap-2 bg-orange-50 text-[#ff6b00] border border-orange-200 text-xs font-extrabold px-3.5 py-1.5 rounded-full mb-5">
+                نسخه Multi-Tenant SaaS MVP (دموی زنده)
+              </span>
+              <h1 class="text-3xl sm:text-5xl font-black text-slate-900 leading-tight mb-5">
+                پایان دردسرهای فلش‌مموری و پیام‌رسان‌ها در
+                <span class="text-[#ff6b00]">چاپخانه‌ها</span>
+              </h1>
+              <p class="max-w-2xl mx-auto text-sm sm:text-base text-slate-600 leading-relaxed mb-8">
+                با <strong>پرینت‌باکس</strong> هر چاپخانه یک لینک و <strong>QR Code اختصاصی</strong> روی میز خود دارد.
+                مشتریان بدون نصب اپلیکیشن فایل‌های خود را ارسال کرده و کد رهگیری می‌گیرند و مدیر چاپخانه تمام فایل‌ها را یکجا و امن دانلود و چاپ می‌کند.
+              </p>
+              <div class="flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onclick="setView('customer', { slug: 'masal-print' })"
+                  class="bg-[#ff6b00] hover:bg-[#e65f00] text-white font-extrabold text-sm px-6 py-3.5 rounded-2xl shadow-lg shadow-orange-500/20 transition"
+                >
+                  تست ثبت سفارش مشتری ↗
+                </button>
+                <button
+                  type="button"
+                  onclick="setView('admin', { adminShopId: 1, adminTab: 'dashboard' })"
+                  class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-extrabold text-sm px-6 py-3.5 rounded-2xl transition"
+                >
+                  ورود به پنل مدیر چاپخانه
+                </button>
+                <button
+                  type="button"
+                  onclick="setView('superadmin')"
+                  class="bg-[#1f4d74] hover:bg-[#163754] text-white font-extrabold text-sm px-6 py-3.5 rounded-2xl transition"
+                >
+                  پنل سوپرادمین پلتفرم
+                </button>
+              </div>
+            </section>
+
+            <section class="max-w-6xl mx-auto px-5 py-6 grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                <div class="w-11 h-11 rounded-xl bg-blue-50 text-[#2f5f96] font-black flex items-center justify-center mb-4 text-lg">۱</div>
+                <h3 class="font-extrabold text-base text-slate-900 mb-2">اسکن QR Code توسط مشتری</h3>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                  مشتری کد QR روی پیشخوان را اسکن کرده و در صفحه اختصاصی چاپخانه (<code>/&lt;slug&gt;</code>) فایل‌ها و توضیحات چاپ را آپلود می‌کند.
+                </p>
+              </div>
+              <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                <div class="w-11 h-11 rounded-xl bg-orange-50 text-[#ff6b00] font-black flex items-center justify-center mb-4 text-lg">۲</div>
+                <h3 class="font-extrabold text-base text-slate-900 mb-2">حذف ویروس و شلوغی</h3>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                  بدون اتصال فلش آلوده یا گشتن بین چت‌های تلگرام و واتساپ، سفارش با کد رهگیری یکتا در پنل چاپخانه ثبت می‌شود.
+                </p>
+              </div>
+              <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 font-black flex items-center justify-center mb-4 text-lg">۳</div>
+                <h3 class="font-extrabold text-base text-slate-900 mb-2">دانلود یکجای ZIP و مدیریت آسان</h3>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                  اپراتور چاپخانه فایل‌های هر سفارش را تکی یا به‌صورت ZIP دانلود کرده و وضعیت سفارش را به «چاپ شده» تغییر می‌دهد.
+                </p>
+              </div>
+            </section>
+
+            <section class="max-w-6xl mx-auto px-5 py-8">
+              <div class="mb-5">
+                <h2 class="text-xl font-black text-slate-900">چاپخانه‌های فعال در سامانه (دموی چندمستأجری)</h2>
+                <p class="text-xs text-slate-500 mt-1">
+                  هر چاپخانه صفحه عمومی و پنل مدیریت کاملاً مجزای خود را دارد. می‌توانید در پنل سوپرادمین چاپخانه جدید بسازید یا یکی را موقتاً غیرفعال کنید.
+                </p>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                ${shopCards}
+              </div>
+            </section>
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // رندر نمای ۲: صفحه مشتری چاپخانه (/<shop_slug>)
+      // =========================================================================
+      function renderCustomerView() {
+        const shop = getShopBySlug(state.activeShopSlug);
+        const shopSwitcher = state.shops
+          .map(
+            (s) =>
+              `<option value="${escHtml(s.slug)}" ${s.slug === shop.slug ? "selected" : ""}>${escHtml(s.name)} (/${escHtml(s.slug)})</option>`
+          )
+          .join("");
+
+        const topSelector = `
+          <div class="bg-white border-b border-slate-200 px-4 py-2.5">
+            <div class="max-w-md mx-auto flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-slate-500">انتخاب چاپخانه دمو:</span>
+              <select
+                onchange="setView('customer', { slug: this.value })"
+                class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold bg-slate-50 outline-none"
+              >
+                ${shopSwitcher}
+              </select>
+            </div>
+          </div>
+        `;
+
+        if (!isShopValid(shop)) {
+          return `
+            ${topSelector}
+            <div class="flex-grow flex items-center justify-center p-5 bg-slate-50">
+              <div class="max-w-md w-full bg-white rounded-3xl shadow-xl border border-slate-100 p-8 text-center">
+                <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-500 flex items-center justify-center text-2xl">
+                  ⚠️
+                </div>
+                <span class="inline-block text-xs font-bold text-slate-400 mb-1">${escHtml(shop.name)}</span>
+                <h1 class="text-xl font-black text-slate-900 mb-3">سرویس این چاپخانه موقتاً غیرفعال است</h1>
+                <p class="text-xs text-slate-500 leading-relaxed mb-6">
+                  اشتراک این چاپخانه منقضی یا توسط سوپرادمین مسدود شده است. می‌توانید از پنل سوپرادمین آن را دوباره فعال یا تمدید کنید.
+                </p>
+                <div class="bg-slate-50 rounded-2xl p-3.5 mb-6 text-xs text-slate-600 flex items-center justify-between">
+                  <span>تلفن چاپخانه:</span>
+                  <strong dir="ltr" class="font-mono text-slate-800">${escHtml(shop.phone)}</strong>
+                </div>
+                <button
+                  type="button"
+                  onclick="setView('superadmin')"
+                  class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold py-3.5 rounded-xl transition"
+                >
+                  تمدید یا فعال‌سازی در پنل سوپرادمین ←
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        if (state.customerSuccessCode) {
+          return `
+            ${topSelector}
+            <div class="flex-grow flex justify-center bg-slate-50">
+              <div class="w-full max-w-md bg-white flex flex-col items-center justify-center p-6 text-center shadow-sm border-x border-slate-100 min-h-[76vh]">
+                <div class="w-20 h-20 border-2 border-green-500 bg-green-50 rounded-full flex items-center justify-center mb-5 text-green-600 text-3xl font-black">
+                  ✓
+                </div>
+                <h2 class="text-2xl font-extrabold text-green-600 mb-2">سفارش شما ثبت شد!</h2>
+                <p class="text-xs text-gray-500 mb-5 leading-relaxed max-w-[300px]">
+                  فایل‌های شما با موفقیت برای <strong>${escHtml(shop.name)}</strong> ارسال شد. کد پیگیری زیر را هنگام تحویل اعلام فرمایید:
+                </p>
+                <div class="w-full max-w-[290px] bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-6">
+                  <span class="block text-[11px] text-gray-400 mb-1">کد رهگیری سفارش شما</span>
+                  <div class="flex items-center justify-between gap-2">
+                    <strong dir="ltr" class="text-xl font-mono font-black text-slate-800 tracking-wider">${escHtml(state.customerSuccessCode)}</strong>
+                    <button
+                      type="button"
+                      onclick="navigator.clipboard && navigator.clipboard.writeText('${escHtml(state.customerSuccessCode)}'); showToast('کد رهگیری کپی شد ✓')"
+                      class="text-xs font-bold bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg"
+                    >
+                      کپی کد
+                    </button>
+                  </div>
+                </div>
+                <div class="w-full max-w-[290px] space-y-2.5">
+                  <button
+                    type="button"
+                    onclick="setView('admin', { adminShopId: ${shop.id}, adminTab: 'orders' })"
+                    style="background: ${escHtml(shop.primaryColor)}"
+                    class="w-full text-white font-bold rounded-xl p-3.5 text-sm shadow"
+                  >
+                    مشاهده سفارش ثبت‌شده در پنل چاپخانه ←
+                  </button>
+                  <button
+                    type="button"
+                    onclick="state.customerSuccessCode=''; state.pendingUploadFiles=[]; render();"
+                    class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl p-3 text-xs"
+                  >
+                    ثبت سفارش جدید
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        const fileItemsHtml = state.pendingUploadFiles
+          .map(
+            (f, idx) => `
+            <div class="flex items-center justify-between border border-gray-200 p-2.5 rounded-xl bg-white shadow-sm">
+              <div class="flex items-center gap-3 overflow-hidden pl-2">
+                <span class="text-lg">📄</span>
+                <div class="flex flex-col truncate">
+                  <span class="text-xs font-bold text-gray-700 truncate" dir="ltr">${escHtml(f.name)}</span>
+                  <span class="text-[10px] text-gray-400 mt-0.5" dir="ltr">${escHtml(f.size)}</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onclick="removePendingFile(${idx})"
+                class="shrink-0 border border-red-200 rounded-md text-red-500 hover:bg-red-50 px-2 py-1 text-xs font-bold"
+              >
+                ✕
+              </button>
+            </div>
+          `
+          )
+          .join("");
+
+        return `
+          ${topSelector}
+          <div class="flex-grow flex justify-center bg-slate-50">
+            <div class="w-full max-w-md mx-auto bg-white flex flex-col shadow-[0_0_40px_rgba(0,0,0,0.05)] border-x border-gray-100">
+              <header class="flex items-center justify-between p-5 border-b border-gray-100">
+                <div class="flex-1 pl-3">
+                  <h1 class="text-base font-extrabold text-gray-800">${escHtml(shop.name)}</h1>
+                  <p class="text-[11px] text-gray-500 mt-1">📍 ${escHtml(shop.address)}</p>
+                </div>
+                <div
+                  class="w-12 h-12 rounded-2xl flex items-center justify-center text-white font-black text-lg shrink-0 shadow-sm"
+                  style="background: ${escHtml(shop.primaryColor)}"
+                >
+                  ${escHtml(shop.name[0])}
+                </div>
+              </header>
+
+              <main class="p-5 pb-8 flex-grow flex flex-col">
+                <div class="text-center mb-5">
+                  <h2 class="text-lg font-extrabold mb-1.5" style="color: ${escHtml(shop.secondaryColor)}">
+                    آپلود سریع فایل برای چاپ
+                  </h2>
+                  <p class="text-[11px] text-gray-500 leading-relaxed px-2">
+                    فایل‌های خود را انتخاب کرده و مشخصات تماس و توضیحات چاپ را وارد کنید.
+                  </p>
+                </div>
+
+                ${
+                  state.customerError
+                    ? `<div class="mb-4 bg-red-50 border border-red-200 text-red-600 text-xs font-bold rounded-xl p-3">${escHtml(state.customerError)}</div>`
+                    : ""
+                }
+
+                <div class="border border-blue-100 rounded-2xl p-4 bg-white mb-4">
+                  <label
+                    class="border-2 border-dashed rounded-xl py-5 px-4 flex flex-col items-center justify-center cursor-pointer transition text-center block"
+                    style="border-color: ${escHtml(shop.secondaryColor)}66; background: ${escHtml(shop.secondaryColor)}0d;"
+                  >
+                    <input
+                      type="file"
+                      multiple
+                      accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip,.rar"
+                      class="hidden"
+                      onchange="handleDemoFileSelect(this.files)"
+                    />
+                    <span class="text-2xl mb-1">☁️</span>
+                    <span class="font-bold text-sm mb-1" style="color: ${escHtml(shop.secondaryColor)}">انتخاب فایل(ها) از سیستم</span>
+                    <span class="text-[10px] text-gray-400">PDF, Word, JPG, PNG, ZIP, RAR (حداکثر ۵۰ مگابایت)</span>
+                  </label>
+
+                  <div class="mt-2.5 text-center">
+                    <button
+                      type="button"
+                      onclick="addQuickDemoFile()"
+                      class="text-[11px] font-extrabold text-[#1f4d74] bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition"
+                    >
+                      + افزودن سریع فایل نمونه PDF برای تست
+                    </button>
+                  </div>
+
+                  ${fileItemsHtml ? `<div class="mt-3 flex flex-col gap-2">${fileItemsHtml}</div>` : ""}
+                </div>
+
+                <form onsubmit="submitDemoOrder(event)" class="space-y-4">
+                  <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
+                      نام و نام‌خانوادگی:<span class="text-red-500 mr-1">*</span>
+                    </label>
+                    <input
+                      id="custNameInput"
+                      type="text"
+                      value="سارا محمدی"
+                      placeholder="نام و نام‌خانوادگی شما..."
+                      class="w-full border border-gray-200 rounded-xl p-3 text-sm outline-none focus:border-slate-500"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
+                      شماره همراه:<span class="text-red-500 mr-1">*</span>
+                    </label>
+                    <input
+                      id="custPhoneInput"
+                      type="tel"
+                      dir="ltr"
+                      maxlength="11"
+                      value="09112223344"
+                      placeholder="09123456789"
+                      class="w-full border border-gray-200 rounded-xl p-3 text-sm outline-none text-right focus:border-slate-500"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">توضیحات سفارش چاپ:</label>
+                    <textarea
+                      id="custDescInput"
+                      rows="3"
+                      placeholder="مثلاً: ۲ سری، پشت و رو، رنگی، فنربندی شود..."
+                      class="w-full border border-gray-200 rounded-xl p-3 text-sm outline-none resize-none focus:border-slate-500"
+                    >پرینت رنگی، ۲ نسخه، پشت و رو</textarea>
+                  </div>
+                  <button
+                    type="submit"
+                    style="background: ${escHtml(shop.primaryColor)}"
+                    class="w-full hover:opacity-90 text-white font-bold rounded-xl py-3.5 transition text-[15px] shadow-lg"
+                  >
+                    ✓ تایید و ارسال سفارش
+                  </button>
+                </form>
+              </main>
+            </div>
+          </div>
+        `;
+      }
+
+      function addQuickDemoFile() {
+        state.customerError = "";
+        state.pendingUploadFiles.push({
+          name: `jozveh-test-${state.pendingUploadFiles.length + 1}.pdf`,
+          size: "148 KB",
+        });
+        saveState();
+        render();
+      }
+
+      function handleDemoFileSelect(fileList) {
+        state.customerError = "";
+        const allowed = ["pdf", "doc", "docx", "jpg", "jpeg", "png", "zip", "rar"];
+        for (const f of fileList) {
+          const ext = f.name.includes(".") ? f.name.split(".").pop().toLowerCase() : "";
+          if (!allowed.includes(ext)) {
+            state.customerError = `فرمت فایل «${f.name}» مجاز نیست.`;
+            continue;
+          }
+          const sizeStr =
+            f.size >= 1024 * 1024
+              ? (f.size / (1024 * 1024)).toFixed(2) + " MB"
+              : Math.max(1, Math.round(f.size / 1024)) + " KB";
+          state.pendingUploadFiles.push({ name: f.name, size: sizeStr });
+        }
+        saveState();
+        render();
+      }
+
+      function removePendingFile(idx) {
+        state.pendingUploadFiles.splice(idx, 1);
+        saveState();
+        render();
+      }
+
+      function submitDemoOrder(e) {
+        e.preventDefault();
+        const shop = getShopBySlug(state.activeShopSlug);
+        const name = (document.getElementById("custNameInput").value || "").trim();
+        const phone = toEnglishDigits(document.getElementById("custPhoneInput").value || "").replace(/[\s\-()]/g, "");
+        const desc = (document.getElementById("custDescInput").value || "").trim();
+
+        if (state.pendingUploadFiles.length === 0) {
+          state.customerError = "لطفاً حداقل یک فایل انتخاب کنید (یا دکمه افزودن فایل نمونه را بزنید).";
+          render();
+          return;
+        }
+        if (!name) {
+          state.customerError = "لطفاً نام و نام‌خانوادگی را وارد کنید.";
+          render();
+          return;
+        }
+        if (!/^09\d{9}$/.test(phone)) {
+          state.customerError = "شماره موبایل معتبر نیست (فرمت صحیح: 09xxxxxxxxx).";
+          render();
+          return;
+        }
+
+        let customer = state.customers.find((c) => c.shopId === shop.id && c.mobile === phone);
+        if (!customer) {
+          customer = {
+            id: Date.now(),
+            shopId: shop.id,
+            fullName: name,
+            mobile: phone,
+            createdJalali: "1405/09/27",
+          };
+          state.customers.unshift(customer);
+        } else {
+          customer.fullName = name;
+        }
+
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let code = "";
+        for (let i = 0; i < 8; i++) code += chars[Math.floor(Math.random() * chars.length)];
+
+        const newOrder = {
+          id: Date.now() + 1,
+          shopId: shop.id,
+          customerId: customer.id,
+          trackingCode: code,
+          description: desc || "مشتری توضیحی وارد نکرده است.",
+          status: "pending",
+          createdJalali: "1405/09/27 - 02:50",
+          monthIndex: 8,
+          files: [...state.pendingUploadFiles],
+        };
+        state.orders.unshift(newOrder);
+        shop.usedStorageMb = Number((shop.usedStorageMb + 0.15).toFixed(2));
+
+        state.customerError = "";
+        state.customerSuccessCode = code;
+        state.pendingUploadFiles = [];
+        saveState();
+        render();
+      }
+
+      // =========================================================================
+      // رندر نمای ۳: پنل مدیریت چاپخانه (/admin)
+      // =========================================================================
+      function renderAdminView() {
+        const shop = getShopById(state.adminShopId);
+        const shopOrders = state.orders.filter((o) => o.shopId === shop.id);
+        const shopCustomers = state.customers.filter((c) => c.shopId === shop.id);
+
+        const shopSwitcher = state.shops
+          .map(
+            (s) =>
+              `<option value="${s.id}" ${s.id === shop.id ? "selected" : ""}>${escHtml(s.name)} (${escHtml(s.adminUsername)})</option>`
+          )
+          .join("");
+
+        let bodyHtml = "";
+        const tab = state.activeAdminTab;
+
+        if (tab === "dashboard") {
+          const totalOrders = shopOrders.length;
+          const printedCount = shopOrders.filter((o) => o.status === "printed").length;
+          const pendingCount = shopOrders.filter((o) => o.status === "pending").length;
+          const recentRows = shopOrders
+            .slice(0, 5)
+            .map((o) => {
+              const cust = shopCustomers.find((c) => c.id === o.customerId);
+              return `
+                <tr class="border-b border-slate-100 hover:bg-slate-50">
+                  <td class="py-3.5 px-5 font-mono font-black text-[#1f4d74]" dir="ltr">${escHtml(o.trackingCode)}</td>
+                  <td class="py-3.5 px-5 font-bold">${escHtml(cust ? cust.fullName : "-")}</td>
+                  <td class="py-3.5 px-5 font-mono text-slate-500" dir="ltr">${escHtml(cust ? cust.mobile : "-")}</td>
+                  <td class="py-3.5 px-5">${o.files.length} فایل</td>
+                  <td class="py-3.5 px-5">
+                    ${
+                      o.status === "printed"
+                        ? '<span class="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-lg text-xs font-extrabold">چاپ شده</span>'
+                        : '<span class="bg-red-50 text-red-600 px-3 py-1 rounded-lg text-xs font-extrabold">در انتظار چاپ</span>'
+                    }
+                  </td>
+                  <td class="py-3.5 px-5 text-slate-500">${escHtml(o.createdJalali)}</td>
+                </tr>
+              `;
+            })
+            .join("");
+
+          bodyHtml = `
+            <div class="bg-white rounded-2xl p-6 shadow-sm mb-5 flex items-center justify-between">
+              <div>
+                <h2 class="text-xl font-black text-slate-900">
+                  <span class="text-[#2f5f96]">${escHtml(shop.adminName)}</span> عزیز، خوش آمدید!
+                </h2>
+                <p class="text-xs text-slate-500 mt-1">خلاصه وضعیت سفارش‌ها و مشتریان چاپخانه <strong>${escHtml(shop.name)}</strong> (کاملاً ایزوله‌شده)</p>
+              </div>
+              <span class="text-3xl">👋🏻</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+              <div class="bg-white rounded-2xl p-5 shadow-sm">
+                <div class="text-xs font-bold text-slate-400 mb-2">کل سفارشات</div>
+                <div class="text-2xl font-black text-slate-900">${totalOrders}</div>
+              </div>
+              <div class="bg-white rounded-2xl p-5 shadow-sm">
+                <div class="text-xs font-bold text-emerald-600 mb-2">چاپ شده</div>
+                <div class="text-2xl font-black text-slate-900">${printedCount}</div>
+              </div>
+              <div class="bg-white rounded-2xl p-5 shadow-sm">
+                <div class="text-xs font-bold text-red-500 mb-2">در انتظار چاپ</div>
+                <div class="text-2xl font-black text-slate-900">${pendingCount}</div>
+              </div>
+              <div class="bg-white rounded-2xl p-5 shadow-sm">
+                <div class="text-xs font-bold text-slate-400 mb-2">کل مشتریان</div>
+                <div class="text-2xl font-black text-slate-900">${shopCustomers.length}</div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 shadow-sm mb-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h3 class="text-sm font-black text-slate-900">خلاصه عملکرد سالانه (سال شمسی ۱۴۰۵)</h3>
+                <div class="flex items-center gap-4 text-xs font-bold text-slate-500">
+                  <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> چاپ شده</span>
+                  <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-orange-500 inline-block"></span> مشتریان جدید</span>
+                </div>
+              </div>
+              <div class="h-72 relative"><canvas id="demoYearlyChart"></canvas></div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+              <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="font-black text-base text-slate-900">آخرین سفارشات دریافتی</h3>
+                <button type="button" onclick="state.activeAdminTab='orders'; saveState(); render();" class="text-xs font-extrabold text-[#2f5f96]">
+                  مشاهده همه سفارشات ←
+                </button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-right text-xs">
+                  <thead class="bg-slate-50 text-slate-500 font-bold border-b border-slate-100">
+                    <tr>
+                      <th class="py-3 px-5">کد رهگیری</th>
+                      <th class="py-3 px-5">نام مشتری</th>
+                      <th class="py-3 px-5">شماره موبایل</th>
+                      <th class="py-3 px-5">تعداد فایل</th>
+                      <th class="py-3 px-5">وضعیت</th>
+                      <th class="py-3 px-5">تاریخ (شمسی)</th>
+                    </tr>
+                  </thead>
+                  <tbody>${recentRows}</tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        } else if (tab === "orders") {
+          const q = toEnglishDigits(state.orderSearch || "").trim().toLowerCase();
+          const filtered = shopOrders.filter((o) => {
+            if (state.orderFilterStatus !== "all" && o.status !== state.orderFilterStatus) return false;
+            if (!q) return true;
+            const cust = shopCustomers.find((c) => c.id === o.customerId);
+            return (
+              o.trackingCode.toLowerCase().includes(q) ||
+              (cust && (cust.fullName.toLowerCase().includes(q) || cust.mobile.includes(q)))
+            );
+          });
+
+          const rows = filtered
+            .map((o) => {
+              const cust = shopCustomers.find((c) => c.id === o.customerId);
+              return `
+                <tr class="border-b border-slate-100 hover:bg-slate-50">
+                  <td class="py-3.5 px-5 font-mono font-black text-[#1f4d74]" dir="ltr">${escHtml(o.trackingCode)}</td>
+                  <td class="py-3.5 px-5 font-bold">${escHtml(cust ? cust.fullName : "-")}</td>
+                  <td class="py-3.5 px-5 font-mono text-slate-500" dir="ltr">${escHtml(cust ? cust.mobile : "-")}</td>
+                  <td class="py-3.5 px-5">${o.files.length} فایل</td>
+                  <td class="py-3.5 px-5 text-slate-500">${escHtml(o.createdJalali)}</td>
+                  <td class="py-3.5 px-5">
+                    <button
+                      type="button"
+                      onclick="toggleOrderStatusDemo(${o.id})"
+                      class="px-3.5 py-1.5 rounded-full text-xs font-black transition ${
+                        o.status === "printed"
+                          ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
+                          : "bg-red-100 text-red-600 hover:bg-red-200"
+                      }"
+                    >
+                      ${o.status === "printed" ? "✓ چاپ شده" : "⏳ در انتظار چاپ"}
+                    </button>
+                  </td>
+                  <td class="py-3.5 px-5">
+                    <div class="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onclick="openOrderModalDemo(${o.id})"
+                        class="bg-[#ff6b00] hover:bg-[#e55e00] text-white px-3.5 py-1.5 rounded-lg text-xs font-black"
+                      >
+                        مشاهده و دانلود
+                      </button>
+                      <button
+                        type="button"
+                        onclick="downloadOrderZipDemo(${o.id})"
+                        class="bg-[#edf4fb] hover:bg-[#1f4d74] hover:text-white text-[#1f4d74] px-2.5 py-1.5 rounded-lg text-xs font-black transition"
+                      >
+                        ZIP
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              `;
+            })
+            .join("");
+
+          bodyHtml = `
+            <div class="bg-white rounded-3xl p-5 shadow-sm mb-5 flex flex-wrap items-center justify-between gap-4">
+              <input
+                type="text"
+                value="${escHtml(state.orderSearch)}"
+                oninput="state.orderSearch=this.value; render();"
+                placeholder="جستجو با کد رهگیری، نام مشتری یا شماره موبایل..."
+                class="flex-1 min-w-[220px] h-11 bg-slate-100 rounded-full px-5 text-xs font-bold outline-none"
+              />
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="state.orderFilterStatus='all'; render();" class="px-4 py-2 rounded-full text-xs font-black ${state.orderFilterStatus === "all" ? "bg-[#1f4d74] text-white" : "bg-slate-100 text-slate-600"}">همه</button>
+                <button type="button" onclick="state.orderFilterStatus='pending'; render();" class="px-4 py-2 rounded-full text-xs font-black ${state.orderFilterStatus === "pending" ? "bg-red-100 text-red-600" : "bg-slate-100 text-slate-600"}">در انتظار چاپ</button>
+                <button type="button" onclick="state.orderFilterStatus='printed'; render();" class="px-4 py-2 rounded-full text-xs font-black ${state.orderFilterStatus === "printed" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}">چاپ شده</button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-sm overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-right text-xs">
+                  <thead class="bg-slate-50 text-slate-500 font-black border-b border-slate-100">
+                    <tr>
+                      <th class="py-4 px-5">کد رهگیری</th>
+                      <th class="py-4 px-5">نام مشتری</th>
+                      <th class="py-4 px-5">شماره موبایل</th>
+                      <th class="py-4 px-5">تعداد فایل</th>
+                      <th class="py-4 px-5">تاریخ (شمسی)</th>
+                      <th class="py-4 px-5">وضعیت (کلیک کنید)</th>
+                      <th class="py-4 px-5">عملیات</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rows || '<tr><td colspan="7" class="py-10 text-center text-slate-400">سفارشی یافت نشد.</td></tr>'}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        } else if (tab === "users") {
+          const q = toEnglishDigits(state.userSearch || "").trim().toLowerCase();
+          const filtered = shopCustomers.filter(
+            (c) => !q || c.fullName.toLowerCase().includes(q) || c.mobile.includes(q)
+          );
+          const rows = filtered
+            .map((c) => {
+              const cOrders = shopOrders.filter((o) => o.customerId === c.id);
+              const last = cOrders[0];
+              return `
+                <tr class="border-b border-slate-100 hover:bg-slate-50">
+                  <td class="py-4 px-5 font-bold text-slate-800">${escHtml(c.fullName)}</td>
+                  <td class="py-4 px-5 font-mono text-slate-600" dir="ltr">${escHtml(c.mobile)}</td>
+                  <td class="py-4 px-5">${escHtml(c.createdJalali)}</td>
+                  <td class="py-4 px-5"><span class="bg-[#edf4fb] text-[#1f4d74] px-3 py-1 rounded-full font-black">${cOrders.length} سفارش</span></td>
+                  <td class="py-4 px-5 text-slate-500">${escHtml(last ? last.createdJalali : "-")}</td>
+                </tr>
+              `;
+            })
+            .join("");
+
+          bodyHtml = `
+            <div class="bg-white rounded-3xl p-6 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+                <h2 class="text-lg font-black text-slate-900">لیست کاربران و مشتریان چاپخانه</h2>
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <input
+                    type="text"
+                    value="${escHtml(state.userSearch)}"
+                    oninput="state.userSearch=this.value; render();"
+                    placeholder="جستجوی نام یا شماره موبایل..."
+                    class="h-10 bg-slate-100 rounded-xl px-4 text-xs font-bold outline-none"
+                  />
+                  <button
+                    type="button"
+                    onclick="exportCustomersCsvDemo(${shop.id})"
+                    class="bg-[#ff6b00] hover:bg-[#e55e00] text-white h-10 px-4 rounded-xl text-xs font-black transition"
+                  >
+                    ⬇ خروجی فایل اکسل (CSV)
+                  </button>
+                </div>
+              </div>
+              <div class="border border-slate-200 rounded-2xl overflow-x-auto">
+                <table class="w-full text-right text-xs">
+                  <thead class="bg-slate-50 text-slate-500 font-black border-b border-slate-200">
+                    <tr>
+                      <th class="py-3.5 px-5">نام مشتری</th>
+                      <th class="py-3.5 px-5">شماره موبایل</th>
+                      <th class="py-3.5 px-5">تاریخ عضویت (شمسی)</th>
+                      <th class="py-3.5 px-5">تعداد سفارشات</th>
+                      <th class="py-3.5 px-5">آخرین سفارش (شمسی)</th>
+                    </tr>
+                  </thead>
+                  <tbody>${rows}</tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        } else if (tab === "settings") {
+          const publicUrl = `${window.location.origin}${window.location.pathname}#${shop.slug}`;
+          bodyHtml = `
+            <div class="bg-white rounded-3xl p-6 shadow-sm mb-6 grid grid-cols-1 lg:grid-cols-[1fr_230px] gap-6 items-center">
+              <div>
+                <h2 class="text-lg font-black text-slate-900 mb-1.5">لینک اختصاصی مشتری و QR Code میز چاپخانه</h2>
+                <p class="text-xs text-slate-500 leading-relaxed mb-4">
+                  این QR Code را دانلود و چاپ کنید و روی پیشخوان چاپخانه بگذارید تا مشتریان مستقیم فایل ارسال کنند.
+                </p>
+                <div class="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-2xl p-2.5 mb-4">
+                  <code class="flex-1 text-left font-mono text-xs font-bold text-[#1f4d74] px-2 truncate" dir="ltr">${escHtml(publicUrl)}</code>
+                  <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${escHtml(publicUrl)}'); showToast('لینک اختصاصی کپی شد ✓')" class="bg-[#1f4d74] text-white text-xs font-black px-3.5 py-2 rounded-xl">کپی لینک</button>
+                  <button type="button" onclick="setView('customer', { slug: '${escHtml(shop.slug)}' })" class="bg-blue-50 text-[#1f4d74] text-xs font-black px-3.5 py-2 rounded-xl">باز کردن صفحه ↗</button>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs font-bold">
+                  <span class="px-3 py-1.5 rounded-full ${isShopValid(shop) ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"}">
+                    وضعیت اشتراک: ${isShopValid(shop) ? `فعال (${shop.daysRemaining} روز باقیمانده)` : "منقضی / غیرفعال"}
+                  </span>
+                  <span class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-600">انقضا: ${escHtml(shop.expiresAtJalali)}</span>
+                  <span class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-600">فضای مصرفی: ${shop.usedStorageMb} از ${shop.storageLimitMb} MB</span>
+                </div>
+              </div>
+
+              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center">
+                <div id="demoQrContainer" class="bg-white p-2 rounded-xl border border-slate-200 inline-block mb-3"></div>
+                <button
+                  type="button"
+                  onclick="downloadDemoQrPng('${escHtml(shop.slug)}')"
+                  class="w-full bg-[#ff6b00] hover:bg-[#e55e00] text-white text-xs font-black py-2 rounded-xl"
+                >
+                  ⬇ دانلود QR Code (PNG)
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 shadow-sm">
+              <h2 class="text-lg font-black text-slate-900 mb-4">تنظیمات برندینگ صفحه آپلود مشتری</h2>
+              <form onsubmit="saveShopSettingsDemo(event, ${shop.id})" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">نام چاپخانه</label>
+                  <input id="setShopName" type="text" value="${escHtml(shop.name)}" required class="w-full bg-slate-100 rounded-xl p-3 text-xs font-bold outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">شماره تماس</label>
+                  <input id="setShopPhone" type="text" dir="ltr" value="${escHtml(shop.phone)}" required class="w-full bg-slate-100 rounded-xl p-3 text-xs font-bold outline-none" />
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">آدرس چاپخانه</label>
+                  <input id="setShopAddr" type="text" value="${escHtml(shop.address)}" required class="w-full bg-slate-100 rounded-xl p-3 text-xs font-bold outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">رنگ اصلی (دکمه‌ها)</label>
+                  <input id="setPrimaryColor" type="color" value="${escHtml(shop.primaryColor)}" class="w-full h-11 rounded-xl cursor-pointer" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">رنگ ثانویه (عناوین و کادرها)</label>
+                  <input id="setSecondaryColor" type="color" value="${escHtml(shop.secondaryColor)}" class="w-full h-11 rounded-xl cursor-pointer" />
+                </div>
+                <div class="md:col-span-2">
+                  <button type="submit" class="w-full bg-[#ff6b00] hover:bg-[#e55e00] text-white font-black py-3.5 rounded-xl text-sm">
+                    ذخیره تنظیمات چاپخانه
+                  </button>
+                </div>
+              </form>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="flex flex-grow min-h-[calc(100vh-52px)]">
+            <aside class="w-64 bg-white border-l border-slate-200 hidden md:flex flex-col justify-between shrink-0">
+              <div>
+                <div class="h-16 px-5 border-b border-slate-200 flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-black" style="background: ${escHtml(shop.primaryColor)}">
+                    ${escHtml(shop.name[0])}
+                  </div>
+                  <div class="truncate">
+                    <strong class="block text-sm font-black text-[#2f5f96] truncate">${escHtml(shop.name)}</strong>
+                    <small class="text-[11px] text-slate-400">پنل مدیریت چاپخانه</small>
+                  </div>
+                </div>
+                <nav class="p-3 space-y-1.5">
+                  <button type="button" onclick="state.activeAdminTab='dashboard'; saveState(); render();" class="w-full text-right px-4 py-2.5 rounded-xl text-xs font-bold ${tab === "dashboard" ? "pb-sidebar-active" : "text-slate-600 hover:bg-slate-50"}">📊 داشبورد</button>
+                  <button type="button" onclick="state.activeAdminTab='orders'; saveState(); render();" class="w-full text-right px-4 py-2.5 rounded-xl text-xs font-bold ${tab === "orders" ? "pb-sidebar-active" : "text-slate-600 hover:bg-slate-50"}">📦 سفارشات (${shopOrders.length})</button>
+                  <button type="button" onclick="state.activeAdminTab='users'; saveState(); render();" class="w-full text-right px-4 py-2.5 rounded-xl text-xs font-bold ${tab === "users" ? "pb-sidebar-active" : "text-slate-600 hover:bg-slate-50"}">👥 کاربران و مشتریان</button>
+                  <button type="button" onclick="state.activeAdminTab='settings'; saveState(); render();" class="w-full text-right px-4 py-2.5 rounded-xl text-xs font-bold ${tab === "settings" ? "pb-sidebar-active" : "text-slate-600 hover:bg-slate-50"}">⚙️ تنظیمات و QR Code</button>
+                </nav>
+              </div>
+              <div class="p-4 border-t border-slate-200 text-xs">
+                <div class="bg-slate-50 rounded-xl p-3 mb-2">
+                  <strong class="block text-slate-800 truncate">${escHtml(shop.adminName)}</strong>
+                  <span class="text-[11px] text-slate-400">انقضا: ${escHtml(shop.expiresAtJalali)}</span>
+                </div>
+              </div>
+            </aside>
+
+            <main class="flex-1 min-w-0 flex flex-col">
+              <header class="h-16 bg-white border-b border-slate-200 px-6 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="text-xs font-bold text-slate-500">تغییر چاپخانه (تست ایزوله‌سازی):</span>
+                  <select onchange="setView('admin', { adminShopId: Number(this.value) })" class="bg-slate-100 rounded-xl px-3 py-1.5 text-xs font-bold outline-none">
+                    ${shopSwitcher}
+                  </select>
+                </div>
+                <div class="flex md:hidden gap-1.5">
+                  <button type="button" onclick="state.activeAdminTab='dashboard'; render();" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">داشبورد</button>
+                  <button type="button" onclick="state.activeAdminTab='orders'; render();" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">سفارشات</button>
+                  <button type="button" onclick="state.activeAdminTab='users'; render();" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">کاربران</button>
+                  <button type="button" onclick="state.activeAdminTab='settings'; render();" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">QR</button>
+                </div>
+              </header>
+
+              <div class="p-6 flex-1">
+                ${
+                  !isShopValid(shop)
+                    ? `<div class="bg-red-50 border border-red-200 border-r-4 border-r-red-600 text-red-800 p-4 rounded-xl mb-5 text-xs">
+                        <strong class="block text-sm font-black mb-1">⚠️ اشتراک چاپخانه شما منقضی یا غیرفعال شده است!</strong>
+                        در حال حاضر صفحه ثبت سفارش مشتریان (/${escHtml(shop.slug)}) غیرفعال شده است.
+                      </div>`
+                    : ""
+                }
+                ${bodyHtml}
+              </div>
+            </main>
+          </div>
+        `;
+      }
+
+      function toggleOrderStatusDemo(orderId) {
+        const order = state.orders.find((o) => o.id === orderId);
+        if (!order) return;
+        order.status = order.status === "printed" ? "pending" : "printed";
+        saveState();
+        showToast(`وضعیت سفارش ${order.trackingCode} تغییر یافت.`);
+        render();
+      }
+
+      function openOrderModalDemo(orderId) {
+        const order = state.orders.find((o) => o.id === orderId);
+        if (!order) return;
+        const cust = state.customers.find((c) => c.id === order.customerId);
+        document.getElementById("modalTracking").textContent = order.trackingCode;
+        document.getElementById("modalName").textContent = cust ? cust.fullName : "-";
+        document.getElementById("modalPhone").textContent = cust ? cust.mobile : "-";
+        document.getElementById("modalDate").textContent = order.createdJalali;
+        document.getElementById("modalDesc").textContent = order.description;
+        document.getElementById("modalZipBtn").onclick = () => downloadOrderZipDemo(order.id);
+
+        const listEl = document.getElementById("modalFilesList");
+        listEl.innerHTML = order.files
+          .map(
+            (f) => `
+            <div class="flex items-center justify-between p-3 border border-slate-200 rounded-xl bg-white">
+              <div class="truncate pl-2">
+                <div class="text-xs font-extrabold text-slate-700 truncate" dir="ltr">${escHtml(f.name)}</div>
+                <div class="text-[10px] text-slate-400" dir="ltr">${escHtml(f.size)}</div>
+              </div>
+              <button
+                type="button"
+                onclick="downloadSingleDemoFile('${escHtml(f.name)}')"
+                class="shrink-0 bg-orange-50 hover:bg-[#ff6b00] text-[#ff6b00] hover:text-white border border-orange-200 px-3 py-1.5 rounded-lg text-xs font-black transition"
+              >
+                دانلود فایل
+              </button>
+            </div>
+          `
+          )
+          .join("");
+
+        const modal = document.getElementById("orderModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+
+      function closeOrderModal() {
+        const modal = document.getElementById("orderModal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
+      function saveShopSettingsDemo(e, shopId) {
+        e.preventDefault();
+        const shop = getShopById(shopId);
+        shop.name = document.getElementById("setShopName").value.trim() || shop.name;
+        shop.phone = document.getElementById("setShopPhone").value.trim() || shop.phone;
+        shop.address = document.getElementById("setShopAddr").value.trim() || shop.address;
+        shop.primaryColor = document.getElementById("setPrimaryColor").value;
+        shop.secondaryColor = document.getElementById("setSecondaryColor").value;
+        saveState();
+        showToast("تنظیمات چاپخانه با موفقیت ذخیره شد.");
+        render();
+      }
+
+      function mountQrCodeIfVisible() {
+        const container = document.getElementById("demoQrContainer");
+        if (!container) return;
+        const shop = getShopById(state.adminShopId);
+        const targetUrl = `${window.location.origin}${window.location.pathname}#${shop.slug}`;
+        try {
+          if (typeof qrcode === "function") {
+            const qr = qrcode(0, "M");
+            qr.addData(targetUrl);
+            qr.make();
+            container.innerHTML = qr.createSvgTag(4, 2);
+            const svg = container.querySelector("svg");
+            if (svg) {
+              svg.setAttribute("width", "156");
+              svg.setAttribute("height", "156");
+            }
+            return;
+          }
+        } catch (_e) {}
+        container.innerHTML = `<div class="w-36 h-36 grid place-items-center text-xs font-bold text-slate-400">QR /${escHtml(shop.slug)}</div>`;
+      }
+
+      function downloadDemoQrPng(slug) {
+        const svg = document.querySelector("#demoQrContainer svg");
+        if (!svg) return;
+        const serializer = new XMLSerializer();
+        const svgStr = serializer.serializeToString(svg);
+        const img = new Image();
+        const svgBlob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(svgBlob);
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          canvas.width = 400;
+          canvas.height = 400;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, 400, 400);
+          ctx.drawImage(img, 20, 20, 360, 360);
+          canvas.toBlob((pngBlob) => {
+            triggerBlobDownload(pngBlob, `printbox-${slug}-qr.png`);
+            URL.revokeObjectURL(url);
+            showToast("تصویر QR Code چاپخانه دانلود شد.");
+          }, "image/png");
+        };
+        img.src = url;
+      }
+
+      function mountDashboardChartIfVisible() {
+        const canvas = document.getElementById("demoYearlyChart");
+        if (!canvas || typeof Chart === "undefined") return;
+        if (dashboardChart) {
+          dashboardChart.destroy();
+          dashboardChart = null;
+        }
+
+        const shop = getShopById(state.adminShopId);
+        const shopOrders = state.orders.filter((o) => o.shopId === shop.id);
+        const shopCustomers = state.customers.filter((c) => c.shopId === shop.id);
+        const prints = new Array(12).fill(0);
+        const custs = new Array(12).fill(0);
+
+        shopOrders.forEach((o) => {
+          if (o.status === "printed") prints[o.monthIndex ?? 8] += 1;
+        });
+        shopCustomers.forEach(() => {
+          custs[8] += 1;
+        });
+
+        const ctx = canvas.getContext("2d");
+        dashboardChart = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels: JALALI_MONTHS,
+            datasets: [
+              {
+                label: "چاپ شده",
+                data: prints,
+                borderColor: "#18b981",
+                backgroundColor: "rgba(24,185,129,0.16)",
+                borderWidth: 3,
+                tension: 0.4,
+                fill: true,
+              },
+              {
+                label: "مشتریان جدید",
+                data: custs,
+                borderColor: "#f97316",
+                backgroundColor: "rgba(249,115,22,0.16)",
+                borderWidth: 3,
+                tension: 0.4,
+                fill: true,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, ticks: { precision: 0 } },
+            },
+          },
+        });
+      }
+
+      // =========================================================================
+      // رندر نمای ۴: پنل سوپرادمین SaaS (/superadmin)
+      // =========================================================================
+      function renderSuperadminView() {
+        const totalShops = state.shops.length;
+        const validShops = state.shops.filter(isShopValid).length;
+        const invalidShops = totalShops - validShops;
+        const totalOrders = state.orders.length;
+
+        const q = toEnglishDigits(state.superSearch || "").trim().toLowerCase();
+        const filtered = state.shops.filter(
+          (s) =>
+            !q ||
+            s.name.toLowerCase().includes(q) ||
+            s.slug.toLowerCase().includes(q) ||
+            s.phone.includes(q)
+        );
+
+        const rows = filtered
+          .map((s) => {
+            const orderCount = state.orders.filter((o) => o.shopId === s.id).length;
+            const valid = isShopValid(s);
+            return `
+              <tr class="border-b border-slate-100 hover:bg-slate-50">
+                <td class="py-3.5 px-4">
+                  <strong class="block text-slate-900">${escHtml(s.name)}</strong>
+                  <span class="text-[11px] text-slate-400 font-mono" dir="ltr">${escHtml(s.phone)}</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <button
+                    type="button"
+                    onclick="setView('customer', { slug: '${escHtml(s.slug)}' })"
+                    class="font-mono text-xs bg-[#edf4fb] text-[#1f4d74] px-2.5 py-1 rounded-lg font-extrabold"
+                    dir="ltr"
+                  >/${escHtml(s.slug)}</button>
+                </td>
+                <td class="py-3.5 px-4">
+                  <strong class="text-slate-800">${escHtml(s.adminName)}</strong>
+                  <span class="text-[11px] text-slate-400 font-mono" dir="ltr">(${escHtml(s.adminUsername)})</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  ${
+                    !s.isActive
+                      ? '<span class="bg-red-100 text-red-700 px-2.5 py-1 rounded-full text-[11px] font-black">مسدود توسط سوپرادمین</span>'
+                      : valid
+                      ? `<span class="bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full text-[11px] font-black">فعال (${s.daysRemaining} روز)</span>`
+                      : '<span class="bg-red-100 text-red-700 px-2.5 py-1 rounded-full text-[11px] font-black">منقضی‌شده</span>'
+                  }
+                </td>
+                <td class="py-3.5 px-4">${escHtml(s.expiresAtJalali)}</td>
+                <td class="py-3.5 px-4"><strong>${orderCount}</strong> سفارش</td>
+                <td class="py-3.5 px-4">
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="extendShopDemo(${s.id}, 30)" class="px-2.5 py-1.5 rounded-lg text-[11px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-600 hover:text-white">+۳۰ روز</button>
+                    <button type="button" onclick="extendShopDemo(${s.id}, 365)" class="px-2.5 py-1.5 rounded-lg text-[11px] font-black bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-600 hover:text-white">+۱ سال</button>
+                    <button type="button" onclick="toggleShopActiveDemo(${s.id})" class="px-2.5 py-1.5 rounded-lg text-[11px] font-black ${s.isActive ? "bg-red-50 text-red-600 border border-red-200 hover:bg-red-600 hover:text-white" : "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-600 hover:text-white"}">
+                      ${s.isActive ? "غیرفعال کردن" : "فعال کردن"}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        return `
+          <div class="flex flex-grow min-h-[calc(100vh-52px)]">
+            <aside class="w-64 bg-[#0f172a] text-slate-100 hidden md:flex flex-col justify-between shrink-0">
+              <div>
+                <div class="h-16 px-5 border-b border-white/10 flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#ff6b00] to-[#fb923c] grid place-items-center font-black text-white">پ</div>
+                  <div>
+                    <strong class="block text-sm font-black">پرینت‌باکس</strong>
+                    <small class="text-[11px] text-slate-400">پنل مدیریت کل (SaaS)</small>
+                  </div>
+                </div>
+                <nav class="p-3 space-y-1.5">
+                  <div class="px-4 py-2.5 rounded-xl text-xs sa-sidebar-active">مدیریت چاپخانه‌ها و اشتراک‌ها</div>
+                  <button type="button" onclick="setView('landing')" class="w-full text-right px-4 py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:bg-white/10">مشاهده صفحه لندینگ ↗</button>
+                </nav>
+              </div>
+              <div class="p-4 border-t border-white/10 text-xs">
+                <div class="bg-white/5 rounded-xl p-3">
+                  <strong class="block">مدیر کل پرینت‌باکس</strong>
+                  <span class="text-[11px] text-slate-400">نقش: سوپرادمین</span>
+                </div>
+              </div>
+            </aside>
+
+            <main class="flex-1 min-w-0 p-6">
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <div class="bg-white rounded-2xl p-5 shadow-sm">
+                  <div class="text-xs font-bold text-slate-400 mb-2">کل چاپخانه‌های ثبت‌شده</div>
+                  <div class="text-2xl font-black text-[#1f4d74]">${totalShops}</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm">
+                  <div class="text-xs font-bold text-slate-400 mb-2">اشتراک‌های معتبر و فعال</div>
+                  <div class="text-2xl font-black text-emerald-600">${validShops}</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm">
+                  <div class="text-xs font-bold text-slate-400 mb-2">منقضی یا مسدودشده</div>
+                  <div class="text-2xl font-black text-red-600">${invalidShops}</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm">
+                  <div class="text-xs font-bold text-slate-400 mb-2">کل سفارش‌های پلتفرم</div>
+                  <div class="text-2xl font-black text-slate-900">${totalOrders}</div>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-3xl shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex flex-wrap items-center gap-3">
+                    <h2 class="text-base font-black text-slate-900">لیست چاپخانه‌ها و اشتراک‌ها</h2>
+                    <input
+                      type="text"
+                      value="${escHtml(state.superSearch)}"
+                      oninput="state.superSearch=this.value; render();"
+                      placeholder="جستجوی نام، slug یا تلفن..."
+                      class="h-9 bg-slate-100 rounded-xl px-3.5 text-xs font-bold outline-none"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onclick="state.showCreateShopForm=!state.showCreateShopForm; render();"
+                    class="bg-[#ff6b00] hover:bg-[#e55e00] text-white text-xs font-black px-4 py-2.5 rounded-xl"
+                  >
+                    + ثبت چاپخانه جدید
+                  </button>
+                </div>
+
+                ${
+                  state.showCreateShopForm
+                    ? `
+                    <form onsubmit="createShopDemo(event)" class="p-5 bg-slate-50 border-b border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs">
+                      <input id="newShopName" type="text" required placeholder="نام چاپخانه (مثلاً: چاپ دیجیتال لاهیجان)" class="bg-white border border-slate-200 rounded-xl p-2.5 font-bold outline-none" />
+                      <input id="newShopSlug" type="text" dir="ltr" required placeholder="lahijan-print" class="bg-white border border-slate-200 rounded-xl p-2.5 font-mono outline-none" />
+                      <input id="newShopPhone" type="text" dir="ltr" required placeholder="01342223344" class="bg-white border border-slate-200 rounded-xl p-2.5 font-mono outline-none" />
+                      <input id="newShopAddr" type="text" required placeholder="آدرس چاپخانه..." class="md:col-span-2 bg-white border border-slate-200 rounded-xl p-2.5 font-bold outline-none" />
+                      <input id="newShopAdminName" type="text" required placeholder="نام مدیر چاپخانه" class="bg-white border border-slate-200 rounded-xl p-2.5 font-bold outline-none" />
+                      <input id="newShopAdminUser" type="text" dir="ltr" required placeholder="lahijan_admin" class="bg-white border border-slate-200 rounded-xl p-2.5 font-mono outline-none" />
+                      <button type="submit" class="md:col-span-2 bg-[#1f4d74] hover:bg-[#163754] text-white font-black rounded-xl py-2.5">
+                        ✓ ایجاد چاپخانه و حساب مدیر
+                      </button>
+                    </form>
+                  `
+                    : ""
+                }
+
+                <div class="overflow-x-auto">
+                  <table class="w-full text-right text-xs whitespace-nowrap">
+                    <thead class="bg-slate-50 text-slate-500 font-black border-b border-slate-200">
+                      <tr>
+                        <th class="py-3.5 px-4">نام چاپخانه</th>
+                        <th class="py-3.5 px-4">آدرس اختصاصی</th>
+                        <th class="py-3.5 px-4">مدیر پنل</th>
+                        <th class="py-3.5 px-4">وضعیت سرویس</th>
+                        <th class="py-3.5 px-4">انقضا (شمسی)</th>
+                        <th class="py-3.5 px-4">سفارش‌ها</th>
+                        <th class="py-3.5 px-4">عملیات اشتراک</th>
+                      </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                  </table>
+                </div>
+              </div>
+            </main>
+          </div>
+        `;
+      }
+
+      function createShopDemo(e) {
+        e.preventDefault();
+        const name = document.getElementById("newShopName").value.trim();
+        const slug = toEnglishDigits(document.getElementById("newShopSlug").value).trim().toLowerCase().replace(/\s+/g, "-");
+        const phone = toEnglishDigits(document.getElementById("newShopPhone").value).trim();
+        const addr = document.getElementById("newShopAddr").value.trim();
+        const adminName = document.getElementById("newShopAdminName").value.trim();
+        const adminUser = toEnglishDigits(document.getElementById("newShopAdminUser").value).trim().toLowerCase();
+
+        if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+          showToast("آدرس اختصاصی (slug) فقط می‌تواند شامل حروف کوچک انگلیسی و خط تیره باشد.");
+          return;
+        }
+        if (state.shops.some((s) => s.slug === slug)) {
+          showToast(`چاپخانه با آدرس /${slug} قبلاً ثبت شده است.`);
+          return;
+        }
+
+        state.shops.unshift({
+          id: Date.now(),
+          name,
+          slug,
+          phone,
+          address: addr,
+          primaryColor: "#ff6b00",
+          secondaryColor: "#1f4d74",
+          adminName,
+          adminUsername: adminUser,
+          subscriptionStatus: "active",
+          daysRemaining: 30,
+          expiresAtJalali: "1405/10/27",
+          storageLimitMb: 500,
+          usedStorageMb: 0,
+          isActive: true,
+        });
+        state.showCreateShopForm = false;
+        saveState();
+        showToast(`چاپخانه «${name}» (/${slug}) ایجاد شد.`);
+        render();
+      }
+
+      function extendShopDemo(shopId, days) {
+        const shop = getShopById(shopId);
+        shop.daysRemaining += days;
+        shop.subscriptionStatus = "active";
+        saveState();
+        showToast(`اشتراک «${shop.name}» به مدت ${days} روز تمدید شد.`);
+        render();
+      }
+
+      function toggleShopActiveDemo(shopId) {
+        const shop = getShopById(shopId);
+        shop.isActive = !shop.isActive;
+        saveState();
+        showToast(
+          shop.isActive
+            ? `چاپخانه «${shop.name}» فعال شد.`
+            : `چاپخانه «${shop.name}» غیرفعال شد. صفحه مشتری آن اکنون پیام غیرفعال نمایش می‌دهد.`
+        );
+        render();
+      }
+
+      // =========================================================================
+      // رندر اصلی برنامه
+      // =========================================================================
+      function render() {
+        document.querySelectorAll("#demoNavTabs .nav-pill").forEach((btn) => {
+          btn.classList.toggle("pb-tab-active", btn.dataset.view === state.currentView);
+        });
+
+        const root = document.getElementById("appRoot");
+        if (state.currentView === "landing") {
+          root.innerHTML = renderLandingView();
+        } else if (state.currentView === "customer") {
+          root.innerHTML = renderCustomerView();
+        } else if (state.currentView === "admin") {
+          root.innerHTML = renderAdminView();
+          mountDashboardChartIfVisible();
+          mountQrCodeIfVisible();
+        } else if (state.currentView === "superadmin") {
+          root.innerHTML = renderSuperadminView();
+        }
+      }
+
+      // پشتیبانی از لینک مستقیم با هش (مثلاً #masal-print)
+      if (window.location.hash && window.location.hash.length > 1) {
+        const hashSlug = window.location.hash.slice(1).toLowerCase();
+        if (state.shops.some((s) => s.slug === hashSlug)) {
+          state.currentView = "customer";
+          state.activeShopSlug = hashSlug;
+        }
+      }
+
+      render();
+    </script>
+  </body>
+</html>

@@ -17,6 +17,7 @@
 </p>
 
 <p>
+  <a href="https://mahdiimalekpour.github.io/print-box/demo/">🌐 دموی آنلاین (GitHub Pages)</a> •
   <a href="#-مسئله-چیست-و-پرینتباکس-چه-میکند">معرفی و مسئله</a> •
   <a href="#-پیش‌نمایش-تصویری-دمو-نسخه-mvp">گالری دمو</a> •
   <a href="#-قابلیت‌های-نسخه-mvp">قابلیت‌ها</a> •
@@ -26,6 +27,13 @@
 </p>
 
 </div>
+
+---
+
+## 🌐 لینک Demo آنلاین
+
+- **مشاهده نسخه آنلاین (GitHub Pages):** https://mahdiimalekpour.github.io/print-box/demo/
+  > *(دموی تعاملی تحت وب شامل صفحه معرفی، درگاه مشتری `/<shop_slug>` با صدور کد رهگیری، پنل مدیریت چاپخانه با نمودار شمسی، دانلود تکی/ZIP، خروجی اکسل، تولید QR Code و پنل سوپرادمین SaaS)*
 
 ---
 
@@ -75,13 +83,13 @@
 | :---: | :---: |
 | <img src="docs/screenshots/06-admin-settings-qr.png" alt="تنظیمات و QR Code چاپخانه" width="440" /> | <img src="docs/screenshots/07-superadmin-saas.png" alt="پنل سوپرادمین SaaS" width="440" /> |
 
-### 🎬 ویدیوی دمو، استقرار آنلاین (Live Demo) و اسکریپت ضبط خودکار
+### 🎬 ویدیوی دمو و اسکریپت ضبط خودکار (Playwright)
 
-- **نسخه اجرایی آنلاین (Live Demo):** `[لینک سرور پس از استقرار با یک کلیک در زیر قرار می‌گیرد]`
+- **نسخه اجرایی آنلاین (GitHub Pages):** https://mahdiimalekpour.github.io/print-box/demo/
 - **ویدیوی معرفی پروژه:** `[لینک ویدیوی نهایی پس از انتشار قرار می‌گیرد]`
 
-#### ☁️ راه‌اندازی دموی آنلاین با یک کلیک روی سرور ابری (Render / Railway / Docker)
-پروژه به‌صورت کامل برای اجرای ابری (`wsgi.py`، `gunicorn`، `ProxyFix` برای لینک‌های HTTPS در QR Code و `AUTO_SEED=true` جهت ساخت خودکار دیتابیس دمو در اولین اجرا) پیکربندی شده است:
+#### ☁️ استقرار نسخه کامل Backend (Flask + PostgreSQL) با یک کلیک
+نسخه کامل سرور پایتون و دیتابیس واقعی در پوشه `src/` نیز با `wsgi.py`، `gunicorn`، `ProxyFix` و `AUTO_SEED=true` برای استقرار روی هاست‌های ابری آماده است:
 
 - **استقرار رایگان روی Render (شامل دیتابیس PostgreSQL و سرور وب):**
   
@@ -154,6 +162,7 @@ print-box/
 ├── tests/
 │   └── test_mvp.py                 # ۷ سناریوی تست خودکار یکپارچگی (pytest)
 ├── demo/
+│   ├── index.html                  # دموی آنلاین تعاملی قابل میزبانی روی GitHub Pages (/demo/)
 │   ├── record_demo.py              # اسکریپت ضبط خودکار ویدیوی دموی Full HD با Playwright
 │   └── sample_print_file.pdf       # فایل نمونه PDF برای آپلود در دمو
 ├── docs/
