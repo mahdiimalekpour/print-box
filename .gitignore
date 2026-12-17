@@ -56,9 +56,12 @@ htmlcov/
 .nox/
 
 # ==========================================
-# Local Backup Archives (may contain .env / uploads)
+# Local Backup Archives & Demo Videos
 # ==========================================
 demo/*.zip
+demo/recordings/
+*.mp4
+*.webm
 printbox_project.zip
 
 # ==========================================
